@@ -4,11 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2027 만다라트 플래너</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="icon" href="data:,">
   <style>
     :root {
       --aqua:#64c8cc; --soft:#ddf4f5; --teal:#134e52; --pale:#eff9fa;
@@ -81,6 +77,10 @@
     }
     .cell.topic { background:var(--soft); border-color:#8ed7da; font-weight:800; }
     .cell.core { background:var(--aqua); border-color:#4cb2b6; font-weight:900; font-size:13px; }
+    .cell:empty::before {
+      content:attr(data-placeholder);
+      color:#78aeb1; font-weight:600; white-space:pre-line;
+    }
     .legend { display:flex; justify-content:center; flex-wrap:wrap; gap:22px; margin-top:16px;
       border:1px solid #d9eff0; border-radius:999px; background:white; padding:9px 16px; font-size:12px; }
     .key { display:flex; align-items:center; gap:7px; }
@@ -114,17 +114,18 @@
     @keyframes in { from { transform:translateY(8px); opacity:0 } }
     #exportTarget { position:fixed; left:-10000px; top:0; }
     @media (max-width:700px) {
-      .topbar { height:auto; min-height:68px; padding:10px 12px; }
+      .topbar { height:auto; min-height:68px; padding:10px 12px; flex-wrap:wrap; row-gap:8px; }
       .brand p { display:none; } .brand h1 { font-size:15px; }
       .brand-mark { width:38px; height:38px; }
-      .actions .btn { padding:8px 9px; } .btn span.optional { display:none; }
+      .actions { width:100%; justify-content:flex-end; }
+      .actions .btn { min-height:36px; padding:7px 8px; } .btn span.optional { display:none; }
       main { padding:12px; } .panel { padding:13px; }
       .panel-head { align-items:flex-start; flex-direction:column; }
       .motto input { width:160px; }
       .board { gap:5px; padding:5px; border-radius:14px; }
       .block { gap:2px; padding:2px; border-radius:7px; }
-      .cell { border-radius:7px; padding:5px; font-size:13px; }
-      .cell.core { font-size:15px; }
+      .cell { border-radius:5px; padding:2px; font-size:9px; line-height:1.1; }
+      .cell.core { font-size:10px; }
       .mobile-tools { display:block; width:100%; margin-bottom:12px; }
       .view-switch { display:flex; gap:4px; padding:4px; border:1px solid #d9eff0; border-radius:12px; background:white; }
       .view-switch button { flex:1; padding:9px 5px; border:0; border-radius:9px; background:transparent; color:var(--teal); font-size:12px; font-weight:700; }
@@ -132,9 +133,10 @@
       .minimap { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:8px; }
       .minimap button { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:9px 4px; border:1px solid #d9eff0; border-radius:9px; background:white; color:var(--teal); font-size:11px; }
       .minimap button.active { background:#ddf4f5; border-color:#64c8cc; font-weight:800; }
-      .mobile-focus .board { grid-template-columns:1fr; width:100%; }
-      .mobile-focus .cell { font-size:clamp(12px,3.8vw,17px); }
-      .mobile-focus .cell.core { font-size:clamp(14px,4.2vw,19px); }
+      .board.mobile-focus { grid-template-columns:1fr; width:100%; }
+      .board.mobile-focus .block { width:100%; height:100%; }
+      .board.mobile-focus .cell { font-size:clamp(12px,3.8vw,17px); }
+      .board.mobile-focus .cell.core { font-size:clamp(14px,4.2vw,19px); }
       .legend { border-radius:14px; gap:8px 14px; }
       .formats { grid-template-columns:repeat(2,1fr); }
     }
@@ -217,7 +219,7 @@
     const outer=[0,1,2,3,5,6,7,8];
     const STORAGE_KEY='mandalart2027';
     let state={lang:'ko', motto:'2027 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
-    let mobileView=window.matchMedia('(max-width: 700px)').matches?'focus':'full', focusedBlock=4;
+    let mobileView='full', focusedBlock=4;
     let format='phone', generated=null;
 
     function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -366,38 +368,75 @@
         desktop:[2560,1440,1120,160], pdfp:[1754,2480,1480,300], pdfl:[2480,1754,1360,190]
       }[format];
       const [W,H,BS,PT]=cfg, target=document.getElementById('exportTarget');
-      target.innerHTML=`<div id="renderRoot" style="width:${W}px;height:${H}px;padding-top:${PT}px;background:linear-gradient(145deg,#eef9fa,#ddf4f5,#f2fafa);display:flex;flex-direction:column;align-items:center;font-family:'Noto Sans KR',sans-serif;color:#134e52;box-sizing:border-box">
-        <div style="font-size:${BS*.025}px;font-weight:800;margin-bottom:${BS*.025}px;text-align:center">${esc(state.motto||'2027 MAKE IT HAPPEN')}</div>
-        ${buildExportBoard(BS)}
-        <div style="font-size:${BS*.012}px;color:#358e92;margin-top:${BS*.02}px;font-weight:700">AQUA SPLASH EDITION · 2027</div>
-      </div>`;
-      await new Promise(r=>setTimeout(r,80));
-      const canvas=await html2canvas(document.getElementById('renderRoot'),{scale:1,useCORS:true,backgroundColor:'#eef9fa'});
+      const canvas=document.createElement('canvas'); canvas.width=W; canvas.height=H;
+      drawExportCanvas(canvas,cfg);
       generated=canvas.toDataURL('image/png',1);
       document.getElementById('preview').src=generated;
     }
-    function buildExportBoard(BS){
-      const gap=BS*.012, pad=BS*.015, inGap=BS*.005;
-      let html=`<div style="width:${BS}px;height:${BS}px;padding:${pad}px;border-radius:${BS*.028}px;background:rgba(188,232,234,.75);display:grid;grid-template-columns:repeat(3,1fr);gap:${gap}px;box-sizing:border-box">`;
-      for(let b=0;b<9;b++){
-        html+=`<div style="padding:${BS*.007}px;border-radius:${BS*.018}px;background:${b===4?'rgba(100,200,204,.35)':'rgba(242,250,250,.88)'};display:grid;grid-template-columns:repeat(3,1fr);gap:${inGap}px">`;
-        for(let c=0;c<9;c++){
-          const core=b===4&&c===4, topic=(b===4&&c!==4)||(b!==4&&c===4), v=state.grid[b][c]||'';
-          const bg=core?'#64c8cc':topic?'#ddf4f5':'#fff';
-          const size=core?BS*.017:topic?BS*.015:BS*.0135;
-          html+=`<div style="display:flex;align-items:center;justify-content:center;text-align:center;padding:${BS*.006}px;border:1px solid ${topic?'#8ed7da':'#c9e9eb'};border-radius:${BS*.009}px;background:${bg};font-size:${size}px;font-weight:${core?'900':topic?'800':'600'};line-height:1.25;overflow:hidden;word-break:keep-all;white-space:pre-wrap">${esc(v)}</div>`;
+    function roundRect(ctx,x,y,w,h,r,fill){
+      ctx.beginPath();
+      ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+      ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+      ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+      ctx.fillStyle=fill; ctx.fill();
+    }
+    function drawExportText(ctx,text,x,y,w,h,size,weight){
+      const value=String(text||'');
+      ctx.fillStyle='#134e52'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font=`${weight} ${size}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+      const lines=[]; for(const paragraph of value.split('\n')){
+        if(!paragraph){ lines.push(''); continue; }
+        let line='';
+        for(const char of paragraph){
+          const next=line+char;
+          if(ctx.measureText(next).width>w && line){ lines.push(line); line=char; }
+          else line=next;
         }
-        html+='</div>';
+        if(line)lines.push(line);
       }
-      return html+'</div>';
+      const lineHeight=size*1.25;
+      const startY=y+h/2-((lines.length-1)*lineHeight)/2;
+      lines.slice(0,4).forEach((line,i)=>ctx.fillText(line,x+w/2,startY+i*lineHeight));
+    }
+    function drawExportCanvas(canvas,cfg){
+      const [W,H,BS,PT]=cfg, ctx=canvas.getContext('2d');
+      const gradient=ctx.createLinearGradient(0,0,W,H);
+      gradient.addColorStop(0,'#eef9fa'); gradient.addColorStop(.55,'#ddf4f5'); gradient.addColorStop(1,'#f2fafa');
+      ctx.fillStyle=gradient; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#134e52'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font=`800 ${BS*.025}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+      ctx.fillText(state.motto||'2027 MAKE IT HAPPEN',W/2,PT-BS*.105);
+
+      const gap=BS*.012, pad=BS*.015, inGap=BS*.005, boardX=(W-BS)/2, boardY=PT;
+      roundRect(ctx,boardX,boardY,BS,BS,BS*.028,'#bce8ead9');
+      const blockSize=(BS-pad*2-gap*2)/3;
+      for(let b=0;b<9;b++){
+        const bx=boardX+pad+(b%3)*(blockSize+gap), by=boardY+pad+(Math.floor(b/3)*(blockSize+gap));
+        roundRect(ctx,bx,by,blockSize,blockSize,BS*.018,b===4?'#64c8cc59':'#f2fafae0');
+        const innerPad=BS*.007, innerGap=inGap, innerSize=(blockSize-innerPad*2-innerGap*2)/3;
+        for(let c=0;c<9;c++){
+          const cx=bx+innerPad+(c%3)*(innerSize+innerGap), cy=by+innerPad+(Math.floor(c/3)*(innerSize+innerGap));
+          const core=b===4&&c===4, topic=(b===4&&c!==4)||(b!==4&&c===4), v=state.grid[b][c]||'';
+          roundRect(ctx,cx,cy,innerSize,innerSize,BS*.009,core?'#64c8cc':topic?'#ddf4f5':'#ffffff');
+          ctx.strokeStyle=topic?'#8ed7da':'#c9e9eb'; ctx.lineWidth=Math.max(1,BS*.001);
+          ctx.strokeRect(cx,cy,innerSize,innerSize);
+          const size=core?BS*.017:topic?BS*.015:BS*.0135;
+          drawExportText(ctx,v,cx+BS*.006,cy+BS*.006,innerSize-BS*.012,innerSize-BS*.012,size,core?'900':topic?'800':'600');
+        }
+      }
+      ctx.fillStyle='#358e92'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.font=`700 ${BS*.012}px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+      ctx.fillText('AQUA SPLASH EDITION · 2027',W/2,boardY+BS+BS*.035);
     }
     function downloadExport(){
       if(!generated)return;
       if(format==='pdfp'||format==='pdfl'){
-        const {jsPDF}=window.jspdf, orient=format==='pdfl'?'l':'p';
-        const pdf=new jsPDF({orientation:orient,unit:'mm',format:'a4'});
-        pdf.addImage(generated,'PNG',0,0,pdf.internal.pageSize.getWidth(),pdf.internal.pageSize.getHeight());
-        pdf.save('2027_Mandalart_A4.pdf');
+        const printWindow=window.open('', '_blank');
+        if(!printWindow){ toast(state.lang==='ko'?'팝업 차단을 해제해 주세요':'Allow popups to print PDF'); return; }
+        printWindow.document.write(`<html><head><title>2027 Mandalart A4</title><style>@page{size:${format==='pdfl'?'A4 landscape':'A4 portrait'};margin:0}html,body{margin:0;width:100%;height:100%}img{width:100%;height:100%;object-fit:contain}</style></head><body><img src="${generated}"></body></html>`);
+        printWindow.document.close();
+        printWindow.onload=()=>printWindow.print();
       }else{
         const a=document.createElement('a'); a.href=generated; a.download='2027_Mandalart_Wallpaper.png'; a.click();
       }
