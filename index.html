@@ -216,7 +216,6 @@
     ];
     const outer=[0,1,2,3,5,6,7,8];
     const STORAGE_KEY='mandalart2027';
-    const LEGACY_STORAGE_KEY='mandalart2026';
     let state={lang:'ko', motto:'2027 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
     let mobileView=window.matchMedia('(max-width: 700px)').matches?'focus':'full', focusedBlock=4;
     let format='phone', generated=null;
@@ -224,11 +223,8 @@
     function esc(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function load(){
       try {
-        const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||localStorage.getItem(LEGACY_STORAGE_KEY));
-        if(x?.grid?.length===9) {
-          state={...state,...x};
-          if(state.motto==='2026 MAKE IT HAPPEN') state.motto='2027 MAKE IT HAPPEN';
-        }
+        const x=JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if(x?.grid?.length===9) state={...state,...x};
       } catch(e){}
       document.getElementById('mottoInput').value=state.motto;
       document.documentElement.lang=state.lang;
