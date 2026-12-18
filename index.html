@@ -46,33 +46,38 @@
     .panel-head { display:flex; align-items:center; justify-content:space-between; gap:16px; }
     .panel h2 { margin:0 0 4px; font-size:15px; }
     .panel p { margin:0; font-size:12px; color:#4b8d91; }
-    .motto { display:flex; align-items:center; gap:8px; }
+    .motto { display:flex; align-items:center; gap:8px; width:320px; min-width:0; }
     .motto input {
-      width:210px; border:1px solid #d9eff0; border-radius:10px; padding:9px 10px;
-      background:#f7fcfc; color:var(--teal); outline:none;
+      flex:1; width:0; min-width:0; border:1px solid #d9eff0; border-radius:10px; padding:9px 10px;
+      background:#f7fcfc; color:var(--teal); outline:none; font-size:12px;
     }
-    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
     .chip {
-      border:1px solid #d9eff0; border-radius:999px; padding:7px 11px;
-      background:#f7fcfc; color:var(--teal); font-size:12px;
+      border:1px solid #d9eff0; border-radius:999px; padding:5px 9px;
+      background:#f7fcfc; color:var(--teal); font-size:11px;
     }
     .chip.active { background:var(--aqua); color:white; border-color:#4cb2b6; }
     .workspace { display:flex; flex-direction:column; align-items:center; }
     .mobile-tools { display:none; }
     .board {
-      width:min(920px,100%); aspect-ratio:1; display:grid; grid-template-columns:repeat(3,1fr);
-      gap:10px; padding:10px; border-radius:24px; background:#d3f0f1;
+      width:min(920px,100%); aspect-ratio:1; min-width:0; min-height:0; display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr));
+      gap:10px; padding:10px; border-radius:24px; background:#d3f0f1; overflow:hidden;
       border:1px solid var(--line); box-shadow:0 14px 36px rgba(26,95,99,.09);
     }
     .block {
-      display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px;
-      border-radius:12px; background:rgba(242,250,250,.86);
+      aspect-ratio:1; min-width:0; min-height:0; overflow:hidden;
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr));
+      gap:4px; padding:4px; border-radius:12px; background:rgba(242,250,250,.86);
     }
     .block.center { background:rgba(100,200,204,.42); box-shadow:inset 0 0 0 2px rgba(100,200,204,.65); }
+    .mandalart-cell-wrapper {
+      aspect-ratio:1; min-width:0; min-height:0; overflow:hidden;
+    }
     .cell {
-      aspect-ratio:1; min-width:0; display:block; align-content:center;
+      width:100%; height:100%; min-width:0; min-height:0; display:block; align-content:center; overflow:hidden;
       padding:5px; border:1px solid #c9e9eb; border-radius:8px; background:white;
-      text-align:center; outline:none; line-height:1.22; overflow:hidden;
+      text-align:center; outline:none; line-height:1.1;
       word-break:keep-all; overflow-wrap:break-word; text-wrap:balance; white-space:pre-wrap; font-size:11px;
     }
     .cell.topic { background:var(--soft); border-color:#8ed7da; font-weight:800; }
@@ -121,7 +126,8 @@
       .actions .btn { min-height:36px; padding:7px 8px; } .btn span.optional { display:none; }
       main { padding:12px; } .panel { padding:13px; }
       .panel-head { align-items:flex-start; flex-direction:column; }
-      .motto input { width:160px; }
+      .motto { width:100%; gap:6px; }
+      .motto input { padding:8px 7px; font-size:11px; }
       .board { gap:5px; padding:5px; border-radius:14px; }
       .block { gap:2px; padding:2px; border-radius:7px; }
       .cell { border-radius:5px; padding:2px; font-size:9px; line-height:1.1; }
@@ -133,7 +139,7 @@
       .minimap { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:8px; }
       .minimap button { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:9px 4px; border:1px solid #d9eff0; border-radius:9px; background:white; color:var(--teal); font-size:11px; }
       .minimap button.active { background:#ddf4f5; border-color:#64c8cc; font-weight:800; }
-      .board.mobile-focus { grid-template-columns:1fr; width:100%; }
+      .board.mobile-focus { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); width:100%; }
       .board.mobile-focus .block { width:100%; height:100%; }
       .board.mobile-focus .cell { font-size:clamp(12px,3.8vw,17px); }
       .board.mobile-focus .cell.core { font-size:clamp(14px,4.2vw,19px); }
@@ -211,10 +217,10 @@
 
   <script>
     const presets = [
-      ['건강','Health','💪'], ['커리어/취업','Career','💼'], ['재테크/자산','Finance','💰'],
-      ['어학/자격증','Language','🌍'], ['독서/인풋','Reading','📚'], ['취미/여가','Hobby','🎨'],
-      ['인간관계','Relationships','🤝'], ['마인드/루틴','Mind & Routine','🧘'],
-      ['사이드프로젝트','Side Project','🚀'], ['여행/경험','Travel','✈️'], ['디지털디톡스','Digital Detox','📵']
+      ['건강','Health'], ['커리어','Career'], ['재테크','Finance'],
+      ['어학','Language'], ['독서','Reading'], ['취미','Hobby'],
+      ['인간관계','Relationships'], ['마인드','Mind & Routine'],
+      ['사이드플젝','Side Project'], ['여행','Travel'], ['디톡스','Digital Detox']
     ];
     const outer=[0,1,2,3,5,6,7,8];
     const STORAGE_KEY='mandalart2027';
@@ -240,6 +246,7 @@
       for(const b of blocks){
         const block=document.createElement('div'); block.className='block'+(b===4?' center':'');
         for(let c=0;c<9;c++){
+          const wrapper=document.createElement('div'); wrapper.className='mandalart-cell-wrapper';
           const cell=document.createElement('div'); cell.className='cell';
           if(b===4&&c===4) cell.className+=' core';
           else if((b===4&&c!==4)||(b!==4&&c===4)) cell.className+=' topic';
@@ -252,12 +259,27 @@
           }
           cell.addEventListener('input',()=>editCell(cell,b,c));
           cell.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'));});
-          block.appendChild(cell);
+          wrapper.appendChild(cell);
+          block.appendChild(wrapper);
         }
         board.appendChild(block);
       }
       renderChips(); renderMinimap(); updateMobileControls();
+      requestAnimationFrame(fitAllCells);
     }
+    function fitCellText(cell){
+      if(!cell?.isConnected)return;
+      cell.style.removeProperty('font-size');
+      const baseSize=parseFloat(getComputedStyle(cell).fontSize);
+      const minSize=window.matchMedia('(max-width:700px)').matches?1.5:2;
+      let size=baseSize;
+      cell.style.fontSize=`${size}px`;
+      while(size>minSize&&(cell.scrollHeight>cell.clientHeight||cell.scrollWidth>cell.clientWidth)){
+        size=Math.max(minSize,size-0.5);
+        cell.style.fontSize=`${size}px`;
+      }
+    }
+    function fitAllCells(){ document.querySelectorAll('#board .cell').forEach(fitCellText); }
     function setMobileView(mode){ mobileView=mode; render(); }
     function selectBlock(b){ focusedBlock=b; render(); }
     function updateMobileControls(){
@@ -282,14 +304,16 @@
       if(target){
         const t=document.querySelector(`.cell[data-b="${target[0]}"][data-c="${target[1]}"]`);
         if(t&&t.innerText!==v)t.textContent=v;
+        fitCellText(t);
       }
+      fitCellText(cell);
       save(); renderChips();
     }
     function renderChips(){
       const active=outer.map(i=>state.grid[4][i]?.trim()).filter(Boolean);
       document.getElementById('chips').innerHTML=presets.map(p=>{
         const label=p[state.lang==='ko'?0:1], activeClass=active.includes(label)?' active':'';
-        return `<button class="chip${activeClass}" onclick="togglePreset('${esc(label)}')">${p[2]} ${esc(label)}</button>`;
+        return `<button class="chip${activeClass}" onclick="togglePreset('${esc(label)}')">${esc(label)}</button>`;
       }).join('');
     }
     function togglePreset(label){
@@ -308,19 +332,19 @@
       state.grid[4][4]=ko?'나답게 성장하는\n2027년 만들기':'My Intentional\n2027';
       const topics=ko
         ? [['건강','주 3회 운동','매일 만보 걷기','물 2L 마시기','7시간 숙면','균형 잡힌 식단','영양제 챙기기','스트레칭','정기 건강검진'],
-           ['커리어/취업','핵심 프로젝트 완수','업무 자동화','월간 회고','포트폴리오','전문 서적 완독','스터디 리딩','네트워킹','강점 심화'],
-           ['재테크/자산','월 소득 50% 저축','비상금 분리','ETF 적립','가계부 기록','구독 해지','경제 뉴스','연말정산 점검','월 소비 한도'],
-           ['어학/자격증','쉐도잉 20분','원서 완독','자격증 취득','화상 영어','영단어 15개','팟캐스트 청취','스피킹 모임','성적 갱신']]
+           ['커리어','핵심 프로젝트 완수','업무 자동화','월간 회고','포트폴리오','전문 서적 완독','스터디 리딩','네트워킹','강점 심화'],
+           ['재테크','월 소득 50% 저축','비상금 분리','ETF 적립','가계부 기록','구독 해지','경제 뉴스','연말정산 점검','월 소비 한도'],
+           ['어학','쉐도잉 20분','원서 완독','자격증 취득','화상 영어','영단어 15개','팟캐스트 청취','스피킹 모임','성적 갱신']]
         : [['Health','Workout 3x','10k steps','Drink 2L','Sleep 7h','Healthy meals','Daily vitamins','Stretch','Annual checkup'],
            ['Career','Lead project','Automate work','Monthly review','Update portfolio','Read 6 books','Study group','Networking','Core skill'],
            ['Finance','Save 50%','Emergency fund','ETF investing','Track spending','Cancel subs','Market brief','Tax planning','Monthly budget'],
            ['Language','Shadow 20 min','Finish novel','Earn certificate','Tutor 2x','15 words/day','Podcasts','Speaking club','Refresh score']];
       for(let i=0;i<4;i++){ let b=outer[i]; state.grid[4][b]=topics[i][0]; state.grid[b][4]=topics[i][0]; [0,1,2,3,5,6,7,8].forEach((c,j)=>state.grid[b][c]=topics[i][j+1]); }
       const extras=ko
-        ? [['독서/인풋','월 2권 독서','노트 아카이빙','뉴스레터 구독','전시회 참여','서평 기록','철학 도전','스크린 타임 단축','1줄 요약'],
+        ? [['독서','월 2권 독서','노트 아카이빙','뉴스레터 구독','전시회 참여','서평 기록','철학 도전','스크린 타임 단축','1줄 요약'],
            ['인간관계','월 1회 가족 식사','고마운 사람 연락','경청 습관','기념일 챙기기','긍정 에너지','오랜 친구 안부','진심 어린 칭찬','건강한 경계'],
-           ['마인드/루틴','6시 기상','감사 일기','명상 10분','주간 점검','완벽주의 내려놓기','디지털 디톡스','하루 1개 성취','휴식 시간'],
-           ['취미/여가','새 도시 여행','사진 아카이브','악기 배우기','레시피 5개','버킷리스트','공방 체험','등산','회고북 제작']]
+           ['마인드','6시 기상','감사 일기','명상 10분','주간 점검','완벽주의 내려놓기','디지털 디톡스','하루 1개 성취','휴식 시간'],
+           ['취미','새 도시 여행','사진 아카이브','악기 배우기','레시피 5개','버킷리스트','공방 체험','등산','회고북 제작']]
         : [['Reading','2 books/month','Archive notes','Newsletters','Exhibition','Book reviews','Explore philosophy','Less screen','Daily takeaway'],
            ['Relationships','Family dinner','Call mentors','Active listening','Remember dates','Positive energy','Old friends','Praise','Healthy boundaries'],
            ['Mind & Routine','Wake at 6','Gratitude','Meditate','Weekly plan','Let perfection go','Digital detox','Small win','Rest'],
@@ -447,7 +471,7 @@
       setTimeout(()=>x.remove(),2600);
     }
     load();
-    window.addEventListener('resize',()=>{updateMobileControls(); if(mobileView==='focus')render();});
+    window.addEventListener('resize',()=>{updateMobileControls(); if(mobileView==='focus')render(); else requestAnimationFrame(fitAllCells);});
   </script>
 </body>
 </html>
