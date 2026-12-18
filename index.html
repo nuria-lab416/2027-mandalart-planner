@@ -72,12 +72,17 @@
     }
     .block.center { background:rgba(100,200,204,.42); box-shadow:inset 0 0 0 2px rgba(100,200,204,.65); }
     .mandalart-cell-wrapper {
+      display:flex; align-items:center; justify-content:center;
       aspect-ratio:1; min-width:0; min-height:0; overflow:hidden;
     }
     .cell {
       width:100%; height:100%; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden;
       padding:5px; border:1px solid #c9e9eb; border-radius:8px; background:white;
-      text-align:center; outline:none; line-height:1.1; font-size:11px;
+      text-align:center; outline:none; line-height:1.15; font-size:11px;
+    }
+    .mandalart-editable {
+      display:flex; align-items:center; justify-content:center; text-align:center;
+      word-break:keep-all; line-height:1.15;
     }
     .cell-text {
       display:block; width:100%; min-width:0; text-align:center; text-align-last:center;
@@ -133,7 +138,7 @@
       .motto input { padding:8px 7px; font-size:11px; }
       .board { gap:5px; padding:5px; border-radius:14px; }
       .block { gap:2px; padding:2px; border-radius:7px; }
-      .cell { border-radius:5px; padding:2px; font-size:9px; line-height:1.1; }
+      .cell { border-radius:5px; padding:2px; font-size:9px; line-height:1.15; }
       .cell.core { font-size:10px; }
       .mobile-tools { display:block; width:100%; margin-bottom:12px; }
       .view-switch { display:flex; gap:4px; padding:4px; border:1px solid #d9eff0; border-radius:12px; background:white; }
@@ -187,7 +192,7 @@
         </div>
         <div class="minimap" id="minimap"></div>
       </div>
-      <div class="board" id="board"></div>
+      <div class="board" id="mandalart-board"></div>
       <div class="legend">
         <div class="key"><span class="swatch core"></span><span id="legendCore">2027 최종 목표</span></div>
         <div class="key"><span class="swatch topic"></span><span id="legendTopic">8대 세부 목표</span></div>
@@ -227,6 +232,13 @@
     ];
     const outer=[0,1,2,3,5,6,7,8];
     const STORAGE_KEY='mandalart2027';
+    const wordMeasureElement=document.createElement('span');
+    wordMeasureElement.setAttribute('aria-hidden','true');
+    Object.assign(wordMeasureElement.style,{
+      position:'fixed',left:'-10000px',top:'0',visibility:'hidden',whiteSpace:'pre',
+      wordBreak:'normal',overflowWrap:'normal',textWrap:'nowrap',width:'max-content'
+    });
+    document.body.appendChild(wordMeasureElement);
     let state={lang:'ko', motto:'2027 MAKE IT HAPPEN', grid:Array.from({length:9},()=>Array(9).fill('')), sample:false};
     let mobileView='full', focusedBlock=4;
     let format='phone', generated=null;
@@ -243,14 +255,14 @@
     }
     function save(){ state.motto=document.getElementById('mottoInput').value; localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); }
     function render(){
-      const board=document.getElementById('board'); board.innerHTML='';
+      const board=document.getElementById('mandalart-board'); board.innerHTML='';
       const blocks=mobileView==='focus'&&window.matchMedia('(max-width: 700px)').matches?[focusedBlock]:[0,1,2,3,4,5,6,7,8];
       board.classList.toggle('mobile-focus',mobileView==='focus'&&window.matchMedia('(max-width: 700px)').matches);
       for(const b of blocks){
         const block=document.createElement('div'); block.className='block'+(b===4?' center':'');
         for(let c=0;c<9;c++){
           const wrapper=document.createElement('div'); wrapper.className='mandalart-cell-wrapper';
-          const cell=document.createElement('div'); cell.className='cell';
+          const cell=document.createElement('div'); cell.className='cell mandalart-editable';
           const text=document.createElement('span'); text.className='cell-text';
           if(b===4&&c===4) cell.className+=' core';
           else if((b===4&&c!==4)||(b!==4&&c===4)) cell.className+=' topic';
@@ -276,16 +288,34 @@
       if(!cell?.isConnected)return;
       cell.style.removeProperty('font-size');
       const baseSize=parseFloat(getComputedStyle(cell).fontSize);
-      const minSize=window.matchMedia('(max-width:700px)').matches?1.5:2;
+      const minSize=window.innerWidth<640?5:2;
+      const text=cell.querySelector('.cell-text');
       let size=baseSize;
       cell.style.fontSize=`${size}px`;
-      while(size>minSize&&(cell.scrollHeight>cell.clientHeight||cell.scrollWidth>cell.clientWidth)){
+      const fits=()=>{
+        const textStyle=getComputedStyle(cell);
+        const words=(text.innerText||text.dataset.placeholder||'').split(/\s+/u).filter(Boolean);
+        Object.assign(wordMeasureElement.style,{
+          fontFamily:textStyle.fontFamily,fontSize:`${size}px`,fontWeight:textStyle.fontWeight,
+          fontStyle:textStyle.fontStyle,letterSpacing:textStyle.letterSpacing
+        });
+        const widestWord=words.reduce((width,word)=>{
+          wordMeasureElement.textContent=word;
+          return Math.max(width,wordMeasureElement.getBoundingClientRect().width);
+        },0);
+        return cell.scrollHeight<=cell.clientHeight&&cell.scrollWidth<=cell.clientWidth&&widestWord<=text.clientWidth-1;
+      };
+      while(size>minSize&&!fits()){
         size=Math.max(minSize,size-0.5);
         cell.style.fontSize=`${size}px`;
       }
     }
-    function fitAllCells(){ document.querySelectorAll('#board .cell').forEach(fitCellText); }
-    function setMobileView(mode){ mobileView=mode; render(); }
+    function fitAllCells(){ document.querySelectorAll('#mandalart-board .cell').forEach(fitCellText); }
+    function setMobileView(mode){
+      mobileView=mode;
+      render();
+      if(mode==='full')setTimeout(()=>requestAnimationFrame(fitAllCells),50);
+    }
     function selectBlock(b){ focusedBlock=b; render(); }
     function updateMobileControls(){
       const isMobile=window.matchMedia('(max-width: 700px)').matches;
