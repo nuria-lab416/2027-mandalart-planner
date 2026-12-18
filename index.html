@@ -75,14 +75,17 @@
       aspect-ratio:1; min-width:0; min-height:0; overflow:hidden;
     }
     .cell {
-      width:100%; height:100%; min-width:0; min-height:0; display:block; align-content:center; overflow:hidden;
+      width:100%; height:100%; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; overflow:hidden;
       padding:5px; border:1px solid #c9e9eb; border-radius:8px; background:white;
-      text-align:center; outline:none; line-height:1.1;
-      word-break:keep-all; overflow-wrap:break-word; text-wrap:balance; white-space:pre-wrap; font-size:11px;
+      text-align:center; outline:none; line-height:1.1; font-size:11px;
+    }
+    .cell-text {
+      display:block; width:100%; min-width:0;
+      word-break:keep-all; overflow-wrap:break-word; text-wrap:balance; white-space:pre-wrap;
     }
     .cell.topic { background:var(--soft); border-color:#8ed7da; font-weight:800; }
     .cell.core { background:var(--aqua); border-color:#4cb2b6; font-weight:900; font-size:13px; }
-    .cell:empty::before {
+    .cell-text:empty::before {
       content:attr(data-placeholder);
       color:#78aeb1; font-weight:600; white-space:pre-line;
     }
@@ -248,17 +251,19 @@
         for(let c=0;c<9;c++){
           const wrapper=document.createElement('div'); wrapper.className='mandalart-cell-wrapper';
           const cell=document.createElement('div'); cell.className='cell';
+          const text=document.createElement('span'); text.className='cell-text';
           if(b===4&&c===4) cell.className+=' core';
           else if((b===4&&c!==4)||(b!==4&&c===4)) cell.className+=' topic';
           cell.contentEditable='true'; cell.spellcheck=false;
           cell.dataset.b=b; cell.dataset.c=c;
-          cell.textContent=state.grid[b][c]||'';
+          text.textContent=state.grid[b][c]||'';
           if(!state.grid[b][c]){
-            if(b===4&&c===4) cell.dataset.placeholder=state.lang==='ko'?'2027\n최종 목표':'2027\nCore Goal';
-            else if(b===4||c===4) cell.dataset.placeholder=state.lang==='ko'?'세부 목표':'Sub-Goal';
+            if(b===4&&c===4) text.dataset.placeholder=state.lang==='ko'?'2027\n최종 목표':'2027\nCore Goal';
+            else if(b===4||c===4) text.dataset.placeholder=state.lang==='ko'?'세부 목표':'Sub-Goal';
           }
           cell.addEventListener('input',()=>editCell(cell,b,c));
           cell.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'));});
+          cell.appendChild(text);
           wrapper.appendChild(cell);
           block.appendChild(wrapper);
         }
@@ -303,7 +308,8 @@
       else if(b!==4&&c===4){ state.grid[4][b]=v; target=[4,b]; }
       if(target){
         const t=document.querySelector(`.cell[data-b="${target[0]}"][data-c="${target[1]}"]`);
-        if(t&&t.innerText!==v)t.textContent=v;
+        const text=t?.querySelector('.cell-text');
+        if(text&&t.innerText!==v)text.textContent=v;
         fitCellText(t);
       }
       fitCellText(cell);
