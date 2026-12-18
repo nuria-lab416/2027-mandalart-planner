@@ -1,0 +1,1934 @@
+<!DOCTYPE html>
+<html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 만다라트 플래너 | Aqua Splash Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Rounded Korean Fonts (NanumSquareRound & Noto Sans KR) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound@master/nanumsquareround.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <!-- html2canvas & jsPDF for High-Res Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['NanumSquareRound', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            aqua: {
+              50: '#F2FAFA',
+              100: '#E2F6F7',
+              200: '#DDF4F5',
+              300: '#BCE8EA',
+              400: '#8ED7DA',
+              500: '#64C8CC', // Pantone 14-4812 Aqua Splash Main
+              600: '#4CB2B6',
+              700: '#358E92',
+              800: '#1A5F63', // Deep Teal Text
+              900: '#103E41',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'NanumSquareRound', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #F2FAFA 0%, #E4F5F6 50%, #F5FBFB 100%);
+      color: #1A5F63;
+      min-height: 100vh;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2FAFA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #BCE8EA;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64C8CC;
+    }
+
+    /* Perfect Horizontal & Vertical Centering for Interactive Cells */
+    .mandalart-cell-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: text;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .mandalart-editable {
+      width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      text-wrap: balance;
+      white-space: pre-wrap;
+      line-height: 1.22;
+      outline: none;
+      user-select: text;
+    }
+
+    .mandalart-editable:empty::before {
+      content: attr(data-placeholder);
+      opacity: 0.48;
+      pointer-events: none;
+    }
+
+    /* Center Core Goal Cell: Aqua Splash (#64C8CC) background + Deep Teal (#134E52) bold text */
+    .core-goal-cell {
+      background-color: #64C8CC !important;
+      color: #134E52 !important;
+      caret-color: #134E52 !important;
+    }
+
+    /* Unified 8 Main Topics Cell: Soft Aqua (#DDF4F5) + Deep Teal (#134E52) text */
+    .topic-unified-cell {
+      background-color: #DDF4F5 !important;
+      color: #134E52 !important;
+      caret-color: #134E52 !important;
+    }
+
+    /* Smooth pulse highlight when synced */
+    @keyframes syncPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(100, 200, 204, 0.7); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(100, 200, 204, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(100, 200, 204, 0); }
+    }
+    .sync-highlight {
+      animation: syncPulse 0.45s ease-out;
+    }
+
+    /* Export Canvas Hidden Container */
+    #export-staging-area {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Pretendard, Noto Sans KR, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-5{bottom:1.25rem}.right-5{right:1.25rem}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-4{margin-top:1rem;margin-bottom:1rem}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-square{aspect-ratio:1 / 1}.h-16{height:4rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-8{height:2rem}.h-9{height:2.25rem}.max-h-28{max-height:7rem}.max-h-\[46vh\]{max-height:46vh}.max-h-\[92vh\]{max-height:92vh}.min-h-\[280px\]{min-height:280px}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-36{width:9rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-auto{width:auto}.w-full{width:100%}.min-w-\[340px\]{min-width:340px}.max-w-5xl{max-width:64rem}.max-w-7xl{max-width:80rem}.max-w-\[920px\]{max-width:920px}.max-w-lg{max-width:32rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.translate-y-2{--tw-translate-y:0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(360deg)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-0\.5{gap:0.125rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-aqua-100{--tw-border-opacity:1;border-color:rgb(226 246 247 / var(--tw-border-opacity, 1))}.border-aqua-200{--tw-border-opacity:1;border-color:rgb(221 244 245 / var(--tw-border-opacity, 1))}.border-aqua-200\/80{border-color:rgb(221 244 245 / 0.8)}.border-aqua-300{--tw-border-opacity:1;border-color:rgb(188 232 234 / var(--tw-border-opacity, 1))}.border-aqua-400{--tw-border-opacity:1;border-color:rgb(142 215 218 / var(--tw-border-opacity, 1))}.border-aqua-500{--tw-border-opacity:1;border-color:rgb(100 200 204 / var(--tw-border-opacity, 1))}.border-aqua-600\/30{border-color:rgb(76 178 182 / 0.3)}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-aqua-200\/90{border-color:rgb(221 244 245 / 0.9)}.border-aqua-400\/80{border-color:rgb(142 215 218 / 0.8)}.border-aqua-600{--tw-border-opacity:1;border-color:rgb(76 178 182 / var(--tw-border-opacity, 1))}.border-aqua-600\/40{border-color:rgb(76 178 182 / 0.4)}.border-aqua-700{--tw-border-opacity:1;border-color:rgb(53 142 146 / var(--tw-border-opacity, 1))}.border-t-aqua-500{--tw-border-opacity:1;border-top-color:rgb(100 200 204 / var(--tw-border-opacity, 1))}.bg-\[\#64C8CC\]{--tw-bg-opacity:1;background-color:rgb(100 200 204 / var(--tw-bg-opacity, 1))}.bg-\[\#DDF4F5\]{--tw-bg-opacity:1;background-color:rgb(221 244 245 / var(--tw-bg-opacity, 1))}.bg-aqua-100{--tw-bg-opacity:1;background-color:rgb(226 246 247 / var(--tw-bg-opacity, 1))}.bg-aqua-100\/70{background-color:rgb(226 246 247 / 0.7)}.bg-aqua-200{--tw-bg-opacity:1;background-color:rgb(221 244 245 / var(--tw-bg-opacity, 1))}.bg-aqua-300\/60{background-color:rgb(188 232 234 / 0.6)}.bg-aqua-50{--tw-bg-opacity:1;background-color:rgb(242 250 250 / var(--tw-bg-opacity, 1))}.bg-aqua-50\/50{background-color:rgb(242 250 250 / 0.5)}.bg-aqua-500{--tw-bg-opacity:1;background-color:rgb(100 200 204 / var(--tw-bg-opacity, 1))}.bg-aqua-900\/40{background-color:rgb(16 62 65 / 0.4)}.bg-aqua-900\/50{background-color:rgb(16 62 65 / 0.5)}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-slate-100\/90{background-color:rgb(241 245 249 / 0.9)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-aqua-100\/80{background-color:rgb(226 246 247 / 0.8)}.bg-aqua-400\/55{background-color:rgb(142 215 218 / 0.55)}.bg-aqua-50\/90{background-color:rgb(242 250 250 / 0.9)}.bg-aqua-900{--tw-bg-opacity:1;background-color:rgb(16 62 65 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.from-aqua-400{--tw-gradient-from:#8ED7DA var(--tw-gradient-from-position);--tw-gradient-to:rgb(142 215 218 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-aqua-600{--tw-gradient-to:#4CB2B6 var(--tw-gradient-to-position)}.object-contain{object-fit:contain}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.p-0\.5{padding:0.125rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-2{padding-bottom:0.5rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pt-3{padding-top:0.75rem}.pt-3\.5{padding-top:0.875rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[8\.5px\]{font-size:8.5px}.text-\[9px\]{font-size:9px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-extrabold{font-weight:800}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-0.025em}.text-aqua-500{--tw-text-opacity:1;color:rgb(100 200 204 / var(--tw-text-opacity, 1))}.text-aqua-600{--tw-text-opacity:1;color:rgb(76 178 182 / var(--tw-text-opacity, 1))}.text-aqua-700{--tw-text-opacity:1;color:rgb(53 142 146 / var(--tw-text-opacity, 1))}.text-aqua-700\/80{color:rgb(53 142 146 / 0.8)}.text-aqua-800{--tw-text-opacity:1;color:rgb(26 95 99 / var(--tw-text-opacity, 1))}.text-aqua-900{--tw-text-opacity:1;color:rgb(16 62 65 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-\[\#134E52\]{--tw-text-opacity:1;color:rgb(19 78 82 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-aqua-500\/25{--tw-shadow-color:rgb(100 200 204 / 0.25);--tw-shadow:var(--tw-shadow-colored)}.shadow-aqua-500\/30{--tw-shadow-color:rgb(100 200 204 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.shadow-aqua-900\/5{--tw-shadow-color:rgb(16 62 65 / 0.05);--tw-shadow:var(--tw-shadow-colored)}.ring-2{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-aqua-500\/50{--tw-ring-color:rgb(100 200 204 / 0.5)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-aqua-500 *::selection{--tw-bg-opacity:1;background-color:rgb(100 200 204 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-aqua-500::selection{--tw-bg-opacity:1;background-color:rgb(100 200 204 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-aqua-200:hover{--tw-bg-opacity:1;background-color:rgb(221 244 245 / var(--tw-bg-opacity, 1))}.hover\:bg-aqua-50:hover{--tw-bg-opacity:1;background-color:rgb(242 250 250 / var(--tw-bg-opacity, 1))}.hover\:bg-aqua-50\/50:hover{background-color:rgb(242 250 250 / 0.5)}.hover\:bg-aqua-600:hover{--tw-bg-opacity:1;background-color:rgb(76 178 182 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600:hover{--tw-bg-opacity:1;background-color:rgb(220 38 38 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-aqua-100:hover{--tw-bg-opacity:1;background-color:rgb(226 246 247 / var(--tw-bg-opacity, 1))}.hover\:bg-aqua-50\/60:hover{background-color:rgb(242 250 250 / 0.6)}.hover\:text-aqua-800:hover{--tw-text-opacity:1;color:rgb(26 95 99 / var(--tw-text-opacity, 1))}.hover\:text-red-600:hover{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.hover\:text-slate-600:hover{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-aqua-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(100 200 204 / var(--tw-ring-opacity, 1))}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline-flex{display:inline-flex}.sm\:w-44{width:11rem}.sm\:w-auto{width:auto}.sm\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:gap-2\.5{gap:0.625rem}.sm\:gap-3{gap:0.75rem}.sm\:gap-6{gap:1.5rem}.sm\:gap-1{gap:0.25rem}.sm\:rounded-3xl{border-radius:1.5rem}.sm\:rounded-2xl{border-radius:1rem}.sm\:rounded-lg{border-radius:0.5rem}.sm\:p-2\.5{padding:0.625rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:p-1{padding:0.25rem}.sm\:p-1\.5{padding:0.375rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-left{text-align:left}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}.sm\:text-\[10\.5px\]{font-size:10.5px}.sm\:text-\[11px\]{font-size:11px}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 768px){.md\:inline{display:inline}.md\:hidden{display:none}.md\:text-\[11\.5px\]{font-size:11.5px}.md\:text-sm{font-size:0.875rem;line-height:1.25rem}.md\:text-xs{font-size:0.75rem;line-height:1rem}}@media (min-width: 1024px){.lg\:inline{display:inline}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:px-8{padding-left:2rem;padding-right:2rem}}</style></head>
+<body class="antialiased selection:bg-aqua-500 selection:text-white">
+
+  <!-- Toast Notification Box (No alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 border-b border-aqua-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-aqua-400 to-aqua-600 flex items-center justify-center text-white shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="grid" aria-hidden="true" class="lucide lucide-grid w-5 h-5"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="header-title" class="text-lg sm:text-xl font-bold tracking-tight text-aqua-800">2026 만다라트 플래너</h1>
+          </div>
+          <p id="header-subtitle" class="text-xs text-aqua-700/80 hidden sm:block">당신의 2026년을 선명하게 그려내는 81칸의 로드맵</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <button id="btn-lang-toggle" onclick="toggleLanguage()" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-bold bg-aqua-50 hover:bg-aqua-100 text-aqua-800 border border-aqua-200 transition cursor-pointer" title="언어 전환 / Switch Language">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="languages" aria-hidden="true" class="lucide lucide-languages w-3.5 h-3.5 text-aqua-600"><path d="m5 8 6 6"></path><path d="m4 14 6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="m22 22-5-10-5 10"></path><path d="M14 18h6"></path></svg>
+          <span id="lang-toggle-label">EN</span>
+        </button>
+        <button onclick="openDeployModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-aqua-50 text-aqua-800 border border-aqua-200 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe" aria-hidden="true" class="lucide lucide-globe w-4 h-4 text-aqua-600"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+          <span id="btn-deploy-label" class="hidden lg:inline">사이트 배포 방법</span>
+        </button>
+        <button id="btn-sample-toggle" onclick="toggleSampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-aqua-100 hover:bg-aqua-200 text-aqua-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sparkles" aria-hidden="true" class="lucide lucide-sparkles w-4 h-4 text-aqua-600"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></svg>
+          <span id="sample-toggle-label">샘플 채우기</span>
+        </button>
+        <button onclick="openConfirmResetModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-white hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-4 h-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+          <span id="btn-reset-label" class="hidden md:inline">초기화</span>
+        </button>
+        <button onclick="openExportModal()" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-aqua-500 hover:bg-aqua-600 text-white shadow-sm shadow-aqua-500/30 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+          <span id="btn-export-label">배경화면 · PDF 저장</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
+    
+    <!-- Quick Guide & Topic Presets Panel -->
+    <section class="mb-6 bg-white/90 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-aqua-200 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-aqua-100">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-aqua-500"></span>
+            <h2 id="preset-panel-title" class="text-sm sm:text-base font-bold text-aqua-800">세부 목표 선택</h2>
+          </div>
+          <p id="preset-panel-desc" class="text-xs text-aqua-700/80 mt-1">
+            추천 세부 목표를 누르면 빈 칸에 채워지고, 선택된 항목을 다시 누르면 해제됩니다. 칸을 직접 눌러 자유롭게 수정할 수도 있습니다.
+          </p>
+        </div>
+
+        <!-- Quick Motto Input -->
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div class="flex items-center gap-2 bg-aqua-50 px-3 py-1.5 rounded-xl border border-aqua-200 w-full sm:w-auto min-w-0">
+            <span id="motto-label" class="text-xs font-medium text-aqua-700 whitespace-nowrap shrink-0">배경화면 문구:</span>
+            <input type="text" id="motto-input" value="2026 MAKE IT HAPPEN" maxlength="32" oninput="updateMotto(this.value)" placeholder="배경화면 상단 문구" class="bg-transparent text-[11px] sm:text-xs font-semibold text-aqua-900 focus:outline-none flex-1 min-w-0 w-full sm:w-48">
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Topic Chips -->
+      <div id="preset-chips" class="pt-3.5 flex flex-wrap gap-1.5 sm:gap-2"></div>
+    </section>
+
+    <!-- Mobile View Mode Switcher (Visible only on small screens) -->
+    <div class="flex md:hidden items-center justify-between bg-white rounded-xl p-1.5 mb-4 border border-aqua-200 shadow-sm">
+      <button id="btn-view-full" onclick="setMobileView('full')" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-aqua-500 text-white transition">
+        전체 9×9 한눈에 보기
+      </button>
+      <button id="btn-view-focus" onclick="setMobileView('focus')" class="flex-1 py-2 text-xs font-semibold rounded-lg text-aqua-800 transition">
+        블록별 집중 입력
+      </button>
+    </div>
+
+    <!-- Mobile Block Selector (Visible only in Mobile Focus Mode) -->
+    <div id="mobile-block-selector" class="hidden md:hidden mb-4">
+      <div class="grid grid-cols-3 gap-1.5 bg-white p-2 rounded-2xl border border-aqua-200 shadow-sm" id="mobile-minimap">
+          <button onclick="selectMobileBlock(0)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 1
+          </button>
+        
+          <button onclick="selectMobileBlock(1)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 2
+          </button>
+        
+          <button onclick="selectMobileBlock(2)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 3
+          </button>
+        
+          <button onclick="selectMobileBlock(3)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 4
+          </button>
+        
+          <button onclick="selectMobileBlock(4)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-500 text-white border-aqua-600 shadow-xs">
+            ★ 최종 목표
+          </button>
+        
+          <button onclick="selectMobileBlock(5)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 5
+          </button>
+        
+          <button onclick="selectMobileBlock(6)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 6
+          </button>
+        
+          <button onclick="selectMobileBlock(7)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 7
+          </button>
+        
+          <button onclick="selectMobileBlock(8)" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            bg-aqua-50 text-aqua-900 border-aqua-200">
+            주제 8
+          </button>
+        </div>
+    </div>
+
+    <!-- 9x9 Mandalart Grid Container -->
+    <section class="flex flex-col items-center">
+      <div class="w-full overflow-x-auto pb-2 flex justify-center">
+        <div id="mandalart-board" class="w-full max-w-[920px] aspect-square min-w-[340px] bg-aqua-300/60 p-1.5 sm:p-2.5 rounded-2xl sm:rounded-3xl shadow-lg shadow-aqua-900/5 border border-aqua-300 grid grid-cols-3 gap-1.5 sm:gap-2.5">
+          <div id="block-0" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-0-0" onclick="handleWrapperClick(event, 0, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-1" onclick="handleWrapperClick(event, 0, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-2" onclick="handleWrapperClick(event, 0, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-3" onclick="handleWrapperClick(event, 0, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-4" onclick="handleWrapperClick(event, 0, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors sync-highlight">
+              <div id="cell-0-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 0, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-0-5" onclick="handleWrapperClick(event, 0, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-6" onclick="handleWrapperClick(event, 0, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-7" onclick="handleWrapperClick(event, 0, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-0-8" onclick="handleWrapperClick(event, 0, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-0-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 0, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-1" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-1-0" onclick="handleWrapperClick(event, 1, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-1" onclick="handleWrapperClick(event, 1, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-2" onclick="handleWrapperClick(event, 1, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-3" onclick="handleWrapperClick(event, 1, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-4" onclick="handleWrapperClick(event, 1, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors sync-highlight">
+              <div id="cell-1-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 1, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-1-5" onclick="handleWrapperClick(event, 1, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-6" onclick="handleWrapperClick(event, 1, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-7" onclick="handleWrapperClick(event, 1, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-1-8" onclick="handleWrapperClick(event, 1, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-1-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 1, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-2" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-2-0" onclick="handleWrapperClick(event, 2, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-1" onclick="handleWrapperClick(event, 2, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-2" onclick="handleWrapperClick(event, 2, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-3" onclick="handleWrapperClick(event, 2, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-4" onclick="handleWrapperClick(event, 2, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-2-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 2, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-2-5" onclick="handleWrapperClick(event, 2, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-6" onclick="handleWrapperClick(event, 2, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-7" onclick="handleWrapperClick(event, 2, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-2-8" onclick="handleWrapperClick(event, 2, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-2-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 2, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-3" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-3-0" onclick="handleWrapperClick(event, 3, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-1" onclick="handleWrapperClick(event, 3, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-2" onclick="handleWrapperClick(event, 3, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-3" onclick="handleWrapperClick(event, 3, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-4" onclick="handleWrapperClick(event, 3, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-3-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 3, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-3-5" onclick="handleWrapperClick(event, 3, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-6" onclick="handleWrapperClick(event, 3, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-7" onclick="handleWrapperClick(event, 3, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-3-8" onclick="handleWrapperClick(event, 3, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-3-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 3, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-4" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-400/55 ring-2 ring-aqua-500/50">
+        
+            <div id="wrapper-4-0" onclick="handleWrapperClick(event, 4, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors sync-highlight">
+              <div id="cell-4-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-1" onclick="handleWrapperClick(event, 4, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors sync-highlight">
+              <div id="cell-4-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-2" onclick="handleWrapperClick(event, 4, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-3" onclick="handleWrapperClick(event, 4, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-4" onclick="handleWrapperClick(event, 4, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 core-goal-cell font-extrabold shadow-inner border border-aqua-600/40 group transition-colors">
+              <div id="cell-4-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="2026
+최종 목표" oninput="handleCellInput(this, 4, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[10px] sm:text-xs md:text-sm"></div>
+            </div>
+          
+            <div id="wrapper-4-5" onclick="handleWrapperClick(event, 4, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-6" onclick="handleWrapperClick(event, 4, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-7" onclick="handleWrapperClick(event, 4, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-4-8" onclick="handleWrapperClick(event, 4, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-4-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 4, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          </div>
+          <div id="block-5" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-5-0" onclick="handleWrapperClick(event, 5, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-1" onclick="handleWrapperClick(event, 5, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-2" onclick="handleWrapperClick(event, 5, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-3" onclick="handleWrapperClick(event, 5, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-4" onclick="handleWrapperClick(event, 5, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-5-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 5, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-5-5" onclick="handleWrapperClick(event, 5, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-6" onclick="handleWrapperClick(event, 5, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-7" onclick="handleWrapperClick(event, 5, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-5-8" onclick="handleWrapperClick(event, 5, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-5-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 5, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-6" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-6-0" onclick="handleWrapperClick(event, 6, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-1" onclick="handleWrapperClick(event, 6, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-2" onclick="handleWrapperClick(event, 6, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-3" onclick="handleWrapperClick(event, 6, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-4" onclick="handleWrapperClick(event, 6, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-6-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 6, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-6-5" onclick="handleWrapperClick(event, 6, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-6" onclick="handleWrapperClick(event, 6, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-7" onclick="handleWrapperClick(event, 6, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-6-8" onclick="handleWrapperClick(event, 6, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-6-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 6, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-7" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-7-0" onclick="handleWrapperClick(event, 7, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-1" onclick="handleWrapperClick(event, 7, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-2" onclick="handleWrapperClick(event, 7, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-3" onclick="handleWrapperClick(event, 7, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-4" onclick="handleWrapperClick(event, 7, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-7-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 7, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-7-5" onclick="handleWrapperClick(event, 7, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-6" onclick="handleWrapperClick(event, 7, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-7" onclick="handleWrapperClick(event, 7, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-7-8" onclick="handleWrapperClick(event, 7, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-7-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 7, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div>
+          <div id="block-8" class="grid grid-cols-3 gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all
+            bg-aqua-100/80">
+        
+            <div id="wrapper-8-0" onclick="handleWrapperClick(event, 8, 0)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-0" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 0)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-1" onclick="handleWrapperClick(event, 8, 1)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-1" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 1)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-2" onclick="handleWrapperClick(event, 8, 2)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-2" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 2)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-3" onclick="handleWrapperClick(event, 8, 3)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-3" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 3)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-4" onclick="handleWrapperClick(event, 8, 4)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs group transition-colors">
+              <div id="cell-8-4" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="핵심 주제" oninput="handleCellInput(this, 8, 4)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[9px] sm:text-[11px] md:text-xs"></div>
+            </div>
+          
+            <div id="wrapper-8-5" onclick="handleWrapperClick(event, 8, 5)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-5" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 5)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-6" onclick="handleWrapperClick(event, 8, 6)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-6" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 6)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-7" onclick="handleWrapperClick(event, 8, 7)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-7" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 7)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          
+            <div id="wrapper-8-8" onclick="handleWrapperClick(event, 8, 8)" class="mandalart-cell-wrapper aspect-square rounded-md sm:rounded-lg overflow-hidden p-1 sm:p-1.5 bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60 group transition-colors">
+              <div id="cell-8-8" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="" oninput="handleCellInput(this, 8, 8)" onpaste="handleCellPaste(event)" class="mandalart-editable text-[8.5px] sm:text-[10.5px] md:text-[11.5px]"></div>
+            </div>
+          </div></div>
+      </div>
+      
+      <!-- Legend -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-xs text-aqua-800 bg-white/80 px-4 py-2.5 rounded-full border border-aqua-200">
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-[#64C8CC] border border-aqua-600/30 inline-block shadow-xs"></span>
+          <span id="legend-core" class="font-medium">2026 최종 목표</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-[#DDF4F5] border border-aqua-400 inline-block shadow-xs"></span>
+          <span id="legend-topic" class="font-medium">8대 세부 목표 (중앙·외곽 동일 색상 연동)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded bg-white border border-aqua-200 inline-block"></span>
+          <span id="legend-action" class="font-medium">64개 실행 계획</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile / Quick Cell Edit Modal (for comfortable typing on small screens) -->
+  <div id="cell-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-aqua-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-aqua-200 transform transition-all">
+      <div class="flex items-center justify-between mb-3">
+        <span id="modal-cell-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-aqua-100 text-aqua-800">실행 계획</span>
+        <button onclick="closeCellEditModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <p id="modal-cell-context" class="text-xs text-aqua-700 mb-2">세부 목표: 건강</p>
+      <textarea id="modal-cell-input" rows="3" maxlength="40" class="w-full rounded-xl border border-aqua-300 bg-aqua-50/50 p-3 text-sm font-medium text-aqua-900 focus:outline-none focus:ring-2 focus:ring-aqua-500" placeholder="목표나 실행 계획을 입력하세요..."></textarea>
+      <div id="modal-quick-topics" class="hidden mt-3">
+        <p id="modal-quick-topics-label" class="text-[11px] font-medium text-aqua-700 mb-1.5">빠른 세부 목표 선택:</p>
+        <div id="modal-topic-chips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="modal-btn-cancel" onclick="closeCellEditModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">취소</button>
+        <button id="modal-btn-save" onclick="saveCellEditModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-aqua-500 hover:bg-aqua-600 text-white shadow-sm">적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export & Wallpaper Preview Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-aqua-900/50 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-5xl w-full p-5 sm:p-7 shadow-2xl border border-aqua-200 my-auto max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between pb-4 border-b border-aqua-100">
+        <div>
+          <h3 class="text-lg sm:text-xl font-bold text-aqua-900 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-5 h-5 text-aqua-500"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg>
+            <span id="export-modal-title">맞춤형 배경화면 &amp; PDF 내보내기</span>
+          </h3>
+          <p id="export-modal-subtitle" class="text-xs sm:text-sm text-aqua-700 mt-0.5">기기 비율에 최적화된 고해상도 이미지와 인쇄용 PDF를 미리 확인하고 저장하세요.</p>
+        </div>
+        <button onclick="closeExportModal()" class="p-2 rounded-xl text-slate-400 hover:text-aqua-800 hover:bg-aqua-50 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Format Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 my-4">
+        <button onclick="selectExportPreset('phone')" id="tab-phone" class="export-tab active flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-aqua-500 bg-aqua-50 text-aqua-900 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="smartphone" aria-hidden="true" class="lucide lucide-smartphone w-5 h-5 mb-1 text-aqua-600"><rect x="6" y="2" width="12" height="20" rx="2" ry="2"></rect><path d="M12 18h.01"></path></svg>
+          <span id="tab-phone-title" class="text-xs font-bold">핸드폰 배경</span>
+          <span id="tab-phone-sub" class="text-[10px] text-aqua-700">9:19.5 (시계 여백)</span>
+        </button>
+        <button onclick="selectExportPreset('ipad')" id="tab-ipad" class="export-tab flex flex-col items-center justify-center p-2.5 rounded-2xl border border-aqua-200 bg-white hover:bg-aqua-50/50 text-aqua-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="tablet" aria-hidden="true" class="lucide lucide-tablet w-5 h-5 mb-1 text-aqua-600"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><line x1="12" x2="12.01" y1="18" y2="18"></line></svg>
+          <span id="tab-ipad-title" class="text-xs font-bold">아이패드 / 태블릿</span>
+          <span id="tab-ipad-sub" class="text-[10px] text-aqua-700">3:4 세로형</span>
+        </button>
+        <button onclick="selectExportPreset('desktop')" id="tab-desktop" class="export-tab flex flex-col items-center justify-center p-2.5 rounded-2xl border border-aqua-200 bg-white hover:bg-aqua-50/50 text-aqua-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="laptop" aria-hidden="true" class="lucide lucide-laptop w-5 h-5 mb-1 text-aqua-600"><path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"></path><path d="M20.054 15.987H3.946"></path></svg>
+          <span id="tab-desktop-title" class="text-xs font-bold">노트북 / PC 배경</span>
+          <span id="tab-desktop-sub" class="text-[10px] text-aqua-700">16:9 와이드</span>
+        </button>
+        <button onclick="selectExportPreset('pdf-portrait')" id="tab-pdf-portrait" class="export-tab flex flex-col items-center justify-center p-2.5 rounded-2xl border border-aqua-200 bg-white hover:bg-aqua-50/50 text-aqua-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-text" aria-hidden="true" class="lucide lucide-file-text w-5 h-5 mb-1 text-aqua-600"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+          <span id="tab-pdfp-title" class="text-xs font-bold">PDF (A4 세로)</span>
+          <span id="tab-pdfp-sub" class="text-[10px] text-aqua-700">인쇄 · 굿노트용</span>
+        </button>
+        <button onclick="selectExportPreset('pdf-landscape')" id="tab-pdf-landscape" class="export-tab flex flex-col items-center justify-center p-2.5 rounded-2xl border border-aqua-200 bg-white hover:bg-aqua-50/50 text-aqua-800 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="file-spreadsheet" aria-hidden="true" class="lucide lucide-file-spreadsheet w-5 h-5 mb-1 text-aqua-600"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M8 13h2"></path><path d="M14 13h2"></path><path d="M8 17h2"></path><path d="M14 17h2"></path></svg>
+          <span id="tab-pdfl-title" class="text-xs font-bold">PDF (A4 가로)</span>
+          <span id="tab-pdfl-sub" class="text-[10px] text-aqua-700">와이드 인쇄용</span>
+        </button>
+      </div>
+
+      <!-- Preview Canvas Area -->
+      <div class="flex-1 min-h-[280px] bg-slate-100/90 rounded-2xl border border-aqua-200 p-4 flex items-center justify-center overflow-auto relative">
+        <div id="preview-loader" class="hidden flex-col items-center gap-2 text-aqua-700">
+          <div class="w-8 h-8 border-4 border-aqua-200 border-t-aqua-500 rounded-full animate-spin"></div>
+          <span id="preview-loader-text" class="text-xs font-medium">고해상도 미리보기 생성 중...</span>
+        </div>
+        <img id="export-preview-img" alt="만다라트 배경화면 미리보기" class="max-h-[46vh] w-auto rounded-xl shadow-lg border border-aqua-200/80 object-contain transition-all">
+      </div>
+
+      <!-- Modal Footer Actions -->
+      <div class="pt-4 mt-4 border-t border-aqua-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p id="export-tip-text" class="text-xs text-aqua-700 text-center sm:text-left">
+          💡 스마트폰 잠금화면 상단 시계 영역을 가리지 않도록 여백이 자동 배치됩니다.
+        </p>
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button id="export-btn-close" onclick="closeExportModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+            닫기
+          </button>
+          <button onclick="downloadCurrentExport()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-aqua-500 hover:bg-aqua-600 text-white shadow-md shadow-aqua-500/25 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span id="btn-download-label">PNG 이미지로 저장</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Website Deployment Guide Modal -->
+  <div id="deploy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-aqua-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-aqua-200">
+      <div class="flex items-center justify-between pb-3 border-b border-aqua-100">
+        <div class="flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="globe" aria-hidden="true" class="lucide lucide-globe w-5 h-5 text-aqua-600"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+          <h3 class="text-base sm:text-lg font-bold text-aqua-900">무료 웹사이트로 바로 공개하기</h3>
+        </div>
+        <button onclick="closeDeployModal()" class="p-1.5 text-slate-400 hover:text-aqua-800 rounded-xl cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div class="py-4 space-y-3 text-xs sm:text-sm text-aqua-900 leading-relaxed">
+        <p class="text-aqua-700">현재 보고 계신 화면 상단 또는 우측 에디터에서 <strong>코드 다운로드</strong> 버튼을 눌러 저장된 HTML 파일을 무료 호스팅 사이트에 올리기만 하면 바로 웹사이트 주소(URL)가 생깁니다.</p>
+        <div class="p-3.5 rounded-2xl bg-aqua-50 border border-aqua-200 space-y-1.5">
+          <div class="font-bold text-aqua-900">1단계. HTML 파일 준비 (파일명: index.html)</div>
+          <p class="text-xs text-aqua-800">우측 상단의 <strong>코드 다운로드</strong> 아이콘을 눌러 다운받은 파일의 이름을 <code class="px-1.5 py-0.5 bg-white rounded border border-aqua-200 font-mono">index.html</code> 로 맞춰주세요. (아래 버튼으로도 깨끗한 <code class="px-1.5 py-0.5 bg-white rounded border border-aqua-200 font-mono">index.html</code>을 바로 받을 수 있습니다.)</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-aqua-50 border border-aqua-200 space-y-1.5">
+          <div class="font-bold text-aqua-900">2단계. Netlify Drop 또는 GitHub Pages에 업로드</div>
+          <p class="text-xs text-aqua-800">• <strong>Netlify Drop (app.netlify.com/drop)</strong>: 접속 후 <code class="px-1.5 py-0.5 bg-white rounded border border-aqua-200 font-mono">index.html</code> 파일을 화면에 끌어다 놓으면 즉시 공유 가능한 링크가 생성됩니다.<br>• <strong>GitHub Pages / Vercel</strong>: 저장소에 업로드 후 배포하면 평생 무료 링크로 운영할 수 있습니다.</p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-aqua-100 flex justify-end gap-2">
+        <button onclick="downloadCleanHtml()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-aqua-100 hover:bg-aqua-200 text-aqua-900 transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+          <span>배포용 index.html 바로 받기</span>
+        </button>
+        <button onclick="closeDeployModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-aqua-500 hover:bg-aqua-600 text-white transition cursor-pointer">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Reset Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-aqua-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-aqua-200">
+      <div class="flex items-center gap-2.5 text-red-600 mb-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-circle" aria-hidden="true" class="lucide lucide-alert-circle w-5 h-5"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
+        <h3 id="reset-modal-title" class="font-bold text-base">모든 내용을 초기화할까요?</h3>
+      </div>
+      <p id="reset-modal-desc" class="text-xs text-slate-600 leading-relaxed mb-5">
+        작성하신 2026 만다라트의 모든 목표와 실행 계획이 삭제되며 되돌릴 수 없습니다.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="reset-btn-cancel" onclick="closeConfirmResetModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100">취소</button>
+        <button id="reset-btn-confirm" onclick="resetAllData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-red-500 hover:bg-red-600 text-white">전체 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden High-Resolution Staging Container for html2canvas -->
+  <div id="export-staging-area"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const STORAGE_KEY = 'mandalart_2026_aqua_splash_v2';
+
+    // 8 Sub-goal slots around the center block (block index 4)
+    const OUTER_BLOCKS = [0, 1, 2, 3, 5, 6, 7, 8];
+
+    // Recommended Sub-Goal Presets (Icons removed & concise names)
+    const TOPIC_PRESETS = [
+      { ko: '건강', en: 'Health' },
+      { ko: '커리어', en: 'Career' },
+      { ko: '재테크', en: 'Finance' },
+      { ko: '어학', en: 'Language' },
+      { ko: '독서', en: 'Reading' },
+      { ko: '취미', en: 'Hobby' },
+      { ko: '인간관계', en: 'Relations' },
+      { ko: '마인드', en: 'Mindset' },
+      { ko: '사이드플젝', en: 'Side Proj' },
+      { ko: '여행', en: 'Travel' },
+      { ko: '디톡스', en: 'Detox' }
+    ];
+
+    const I18N = {
+      ko: {
+        headerTitle: '2026 만다라트 플래너',
+        headerSubtitle: '당신의 2026년을 선명하게 그려내는 81칸의 로드맵',
+        langSwitchLabel: 'EN',
+        deployBtn: '사이트 배포 방법',
+        sampleFill: '샘플 채우기',
+        sampleClear: '샘플 비우기',
+        resetBtn: '초기화',
+        exportBtn: '배경화면 · PDF 저장',
+        presetTitle: '세부 목표 선택',
+        presetDesc: '추천 세부 목표를 누르면 빈 칸에 채워지고, 선택된 항목을 다시 누르면 해제됩니다. 칸을 직접 눌러 자유롭게 수정할 수도 있습니다.',
+        mottoLabel: '배경화면 문구:',
+        mottoPlaceholder: '배경화면 상단 문구',
+        viewFull: '전체 9×9 한눈에 보기',
+        viewFocus: '블록별 집중 입력',
+        centerGoalPlaceholder: '2026\n최종 목표',
+        subGoalPlaceholder: '세부 목표',
+        minimapGoal: '★ 최종 목표',
+        minimapPrefix: '세부 목표',
+        legendCore: '2026 최종 목표',
+        legendTopic: '8대 세부 목표 (중앙·외곽 동일 색상 연동)',
+        legendAction: '64개 실행 계획',
+        modalGoalBadge: '2026 최종 목표',
+        modalGoalContext: '올해 가장 이루고 싶은 핵심 목표를 적어보세요.',
+        modalTopicBadge: '8대 세부 목표',
+        modalTopicContext: '최종 목표를 달성하기 위한 핵심 영역입니다.',
+        modalActionBadge: '실행 계획',
+        modalActionContextPrefix: '연결된 세부 목표:',
+        modalInputPlaceholder: '목표나 실행 계획을 입력하세요...',
+        modalQuickTopicsLabel: '빠른 세부 목표 선택:',
+        modalCancel: '취소',
+        modalSave: '적용하기',
+        exportModalTitle: '맞춤형 배경화면 & PDF 내보내기',
+        exportModalSubtitle: '기기 비율에 최적화된 고해상도 이미지와 인쇄용 PDF를 미리 확인하고 저장하세요.',
+        tabPhoneTitle: '핸드폰 배경',
+        tabPhoneSub: '9:19.5 (시계 여백)',
+        tabIpadTitle: '아이패드 / 태블릿',
+        tabIpadSub: '3:4 세로형',
+        tabDesktopTitle: '노트북 / PC 배경',
+        tabDesktopSub: '16:9 와이드',
+        tabPdfpTitle: 'PDF (A4 세로)',
+        tabPdfpSub: '인쇄 · 굿노트용',
+        tabPdflTitle: 'PDF (A4 가로)',
+        tabPdflSub: '와이드 인쇄용',
+        previewLoading: '고해상도 미리보기 생성 중...',
+        exportClose: '닫기',
+        resetTitle: '모든 내용을 초기화할까요?',
+        resetDesc: '작성하신 2026 만다라트의 모든 목표와 실행 계획이 삭제되며 되돌릴 수 없습니다.',
+        resetCancel: '취소',
+        resetConfirm: '전체 초기화',
+        toastAdded: (label) => `'${label}' 세부 목표가 채워졌습니다.`,
+        toastRemoved: (label) => `'${label}' 세부 목표가 해제되었습니다.`,
+        toastFull: '8개 세부 목표 칸이 모두 채워져 있습니다. 해제할 항목을 먼저 눌러주세요.',
+        toastSampleFilled: '샘플이 채워졌습니다. 한 번 더 누르면 비워집니다!',
+        toastSampleCleared: '샘플이 깔끔하게 비워졌습니다.',
+        toastResetDone: '모든 내용이 초기화되었습니다.',
+        toastPngSaved: '고해상도 배경화면 이미지가 저장되었습니다!',
+        toastPdfSaved: 'A4 PDF 파일이 저장되었습니다!'
+      },
+      en: {
+        headerTitle: '2026 Mandalart Planner',
+        headerSubtitle: 'Your 81-grid roadmap to design an intentional 2026',
+        langSwitchLabel: '한국어',
+        deployBtn: 'Deploy Guide',
+        sampleFill: 'Fill Sample',
+        sampleClear: 'Clear Sample',
+        resetBtn: 'Reset',
+        exportBtn: 'Wallpaper · PDF',
+        presetTitle: 'Select Sub-Goals',
+        presetDesc: 'Click a preset sub-goal to fill an empty slot, or click it again to remove. You can also edit any cell directly.',
+        mottoLabel: 'Wallpaper Motto:',
+        mottoPlaceholder: 'Top banner motto',
+        viewFull: 'Full 9×9 Grid',
+        viewFocus: 'Focus by Block',
+        centerGoalPlaceholder: '2026\nCore Goal',
+        subGoalPlaceholder: 'Sub-Goal',
+        minimapGoal: '★ Core Goal',
+        minimapPrefix: 'Sub-Goal',
+        legendCore: '2026 Core Goal',
+        legendTopic: '8 Sub-Goals (Synced Center & Outer)',
+        legendAction: '64 Action Plans',
+        modalGoalBadge: '2026 Core Goal',
+        modalGoalContext: 'Write down your main goal for 2026.',
+        modalTopicBadge: '8 Sub-Goals',
+        modalTopicContext: 'Key pillars to achieve your core goal.',
+        modalActionBadge: 'Action Plan',
+        modalActionContextPrefix: 'Sub-Goal:',
+        modalInputPlaceholder: 'Enter your goal or action item...',
+        modalQuickTopicsLabel: 'Quick Sub-Goal Presets:',
+        modalCancel: 'Cancel',
+        modalSave: 'Apply',
+        exportModalTitle: 'Export Wallpaper & PDF',
+        exportModalSubtitle: 'Preview and download high-resolution wallpapers or printable A4 PDFs.',
+        tabPhoneTitle: 'Phone',
+        tabPhoneSub: '9:19.5 (Clock Safe)',
+        tabIpadTitle: 'iPad / Tablet',
+        tabIpadSub: '3:4 Portrait',
+        tabDesktopTitle: 'Laptop / PC',
+        tabDesktopSub: '16:9 Widescreen',
+        tabPdfpTitle: 'PDF (A4 Portrait)',
+        tabPdfpSub: 'Print · GoodNotes',
+        tabPdflTitle: 'PDF (A4 Landscape)',
+        tabPdflSub: 'Wide Print',
+        previewLoading: 'Generating high-res preview...',
+        exportClose: 'Close',
+        resetTitle: 'Reset all cells?',
+        resetDesc: 'All goals and action plans in your 2026 Mandalart will be permanently cleared.',
+        resetCancel: 'Cancel',
+        resetConfirm: 'Reset All',
+        toastAdded: (label) => `Added '${label}' to sub-goals.`,
+        toastRemoved: (label) => `Removed '${label}' from sub-goals.`,
+        toastFull: 'All 8 sub-goal slots are full. Deselect one first.',
+        toastSampleFilled: 'Sample filled! Click again to clear.',
+        toastSampleCleared: 'Sample cleared.',
+        toastResetDone: 'All cells have been reset.',
+        toastPngSaved: 'High-resolution wallpaper saved!',
+        toastPdfSaved: 'A4 PDF downloaded!'
+      }
+    };
+
+    // Application State
+    let appState = {
+      lang: 'ko', // 'ko' | 'en'
+      motto: '2026 MAKE IT HAPPEN',
+      grid: Array.from({ length: 9 }, () => Array(9).fill('')),
+      isSampleActive: false,
+      mobileView: 'full', // 'full' | 'focus'
+      focusedBlock: 4,
+      editingCell: null, // { b, c }
+      currentExportPreset: 'phone',
+      lastGeneratedDataUrl: null
+    };
+
+    // =========================================================================
+    // 2. INITIALIZATION, LANGUAGE & STORAGE
+    // =========================================================================
+    function initApp() {
+      loadFromStorage();
+      document.getElementById('motto-input').value = appState.motto || '2026 MAKE IT HAPPEN';
+      applyLanguageUI();
+      renderPresetChips();
+      renderBoard();
+      renderMobileMinimap();
+      updateSampleButtonUI();
+      lucide.createIcons();
+    }
+
+    function t(key) {
+      return I18N[appState.lang][key];
+    }
+
+    function toggleLanguage() {
+      appState.lang = appState.lang === 'ko' ? 'en' : 'ko';
+      document.documentElement.lang = appState.lang;
+      applyLanguageUI();
+      renderPresetChips();
+      renderBoard();
+      renderMobileMinimap();
+      updateSampleButtonUI();
+      saveToStorage();
+    }
+
+    function applyLanguageUI() {
+      const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+      setTxt('header-title', t('headerTitle'));
+      setTxt('header-subtitle', t('headerSubtitle'));
+      setTxt('lang-toggle-label', t('langSwitchLabel'));
+      setTxt('btn-deploy-label', t('deployBtn'));
+      setTxt('btn-reset-label', t('resetBtn'));
+      setTxt('btn-export-label', t('exportBtn'));
+      setTxt('preset-panel-title', t('presetTitle'));
+      setTxt('preset-panel-desc', t('presetDesc'));
+      setTxt('motto-label', t('mottoLabel'));
+      const mottoInput = document.getElementById('motto-input');
+      if (mottoInput) mottoInput.placeholder = t('mottoPlaceholder');
+      setTxt('btn-view-full', t('viewFull'));
+      setTxt('btn-view-focus', t('viewFocus'));
+      setTxt('legend-core', t('legendCore'));
+      setTxt('legend-topic', t('legendTopic'));
+      setTxt('legend-action', t('legendAction'));
+      setTxt('modal-quick-topics-label', t('modalQuickTopicsLabel'));
+      setTxt('modal-btn-cancel', t('modalCancel'));
+      setTxt('modal-btn-save', t('modalSave'));
+      const modalInput = document.getElementById('modal-cell-input');
+      if (modalInput) modalInput.placeholder = t('modalInputPlaceholder');
+      setTxt('export-modal-title', t('exportModalTitle'));
+      setTxt('export-modal-subtitle', t('exportModalSubtitle'));
+      setTxt('tab-phone-title', t('tabPhoneTitle'));
+      setTxt('tab-phone-sub', t('tabPhoneSub'));
+      setTxt('tab-ipad-title', t('tabIpadTitle'));
+      setTxt('tab-ipad-sub', t('tabIpadSub'));
+      setTxt('tab-desktop-title', t('tabDesktopTitle'));
+      setTxt('tab-desktop-sub', t('tabDesktopSub'));
+      setTxt('tab-pdfp-title', t('tabPdfpTitle'));
+      setTxt('tab-pdfp-sub', t('tabPdfpSub'));
+      setTxt('tab-pdfl-title', t('tabPdflTitle'));
+      setTxt('tab-pdfl-sub', t('tabPdflSub'));
+      setTxt('preview-loader-text', t('previewLoading'));
+      setTxt('export-btn-close', t('exportClose'));
+      setTxt('reset-modal-title', t('resetTitle'));
+      setTxt('reset-modal-desc', t('resetDesc'));
+      setTxt('reset-btn-cancel', t('resetCancel'));
+      setTxt('reset-btn-confirm', t('resetConfirm'));
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.grid) && parsed.grid.length === 9) {
+            appState.grid = parsed.grid;
+          }
+          if (parsed && typeof parsed.motto === 'string') {
+            appState.motto = parsed.motto;
+          }
+          if (parsed && (parsed.lang === 'ko' || parsed.lang === 'en')) {
+            appState.lang = parsed.lang;
+          }
+        }
+      } catch (err) {
+        console.warn('저장된 데이터를 불러오는 중 오류가 발생했습니다:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: appState.lang,
+          motto: appState.motto,
+          grid: appState.grid
+        }));
+      } catch (err) {
+        console.warn('로컬 저장소에 저장할 수 없습니다:', err);
+      }
+    }
+
+    function updateMotto(value) {
+      appState.motto = value;
+      saveToStorage();
+    }
+
+    // =========================================================================
+    // 3. BIDIRECTIONAL SYNC LOGIC
+    // =========================================================================
+    function updateCellData(b, c, value, rerenderInputs = true) {
+      appState.grid[b][c] = value;
+
+      let syncedTarget = null;
+      // If editing one of the 8 sub-goal cells inside the center block (b === 4, c !== 4)
+      if (b === 4 && c !== 4) {
+        appState.grid[c][4] = value;
+        syncedTarget = { b: c, c: 4 };
+      }
+      // If editing the center cell of an outer block (b !== 4, c === 4)
+      else if (b !== 4 && c === 4) {
+        appState.grid[4][b] = value;
+        syncedTarget = { b: 4, c: b };
+      }
+
+      if (syncedTarget) {
+        const targetEl = document.getElementById(`cell-${syncedTarget.b}-${syncedTarget.c}`);
+        const targetWrapper = document.getElementById(`wrapper-${syncedTarget.b}-${syncedTarget.c}`);
+        if (targetEl && targetEl.innerText !== value) {
+          targetEl.innerText = value;
+        }
+        if (targetWrapper) {
+          targetWrapper.classList.remove('sync-highlight');
+          void targetWrapper.offsetWidth;
+          targetWrapper.classList.add('sync-highlight');
+        }
+        renderPresetChips();
+        renderMobileMinimap();
+      }
+
+      if (rerenderInputs) {
+        const sourceEl = document.getElementById(`cell-${b}-${c}`);
+        if (sourceEl && sourceEl.innerText !== value) {
+          sourceEl.innerText = value;
+        }
+      }
+
+      saveToStorage();
+    }
+
+    // =========================================================================
+    // 4. GRID RENDERING & RESPONSIVE UX
+    // =========================================================================
+    function getCellStyleClass(b, c) {
+      // 1. Center Core Goal (Block 4, Cell 4) -> Aqua Splash (#64C8CC) + Deep Teal Text (#134E52)
+      if (b === 4 && c === 4) {
+        return 'core-goal-cell font-extrabold shadow-inner border border-aqua-600/40';
+      }
+      // 2. 8 Main Sub-Goals (both center outer 8 & outer blocks' center) -> Identical Soft Aqua (#DDF4F5) + Deep Teal Text
+      if ((b === 4 && c !== 4) || (b !== 4 && c === 4)) {
+        return 'topic-unified-cell font-bold border border-aqua-400/80 shadow-2xs';
+      }
+      // 3. 64 Action Plans -> Pure White + Deep Teal Text
+      return 'bg-white text-[#134E52] font-medium border border-aqua-200/90 hover:bg-aqua-50/60';
+    }
+
+    function getCellPlaceholder(b, c) {
+      if (b === 4 && c === 4) return t('centerGoalPlaceholder');
+      if (b === 4 && c !== 4) return t('subGoalPlaceholder');
+      if (b !== 4 && c === 4) return t('subGoalPlaceholder');
+      return '';
+    }
+
+    function renderBoard() {
+      const board = document.getElementById('mandalart-board');
+      let html = '';
+
+      for (let b = 0; b < 9; b++) {
+        const isCenterBlock = (b === 4);
+        const hiddenOnMobileFocus = (appState.mobileView === 'focus' && appState.focusedBlock !== b) ? 'hidden md:grid' : 'grid';
+
+        html += `
+          <div id="block-${b}" style="grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));" class="${hiddenOnMobileFocus} gap-0.5 sm:gap-1 p-0.5 sm:p-1 rounded-xl sm:rounded-2xl transition-all min-w-0 min-h-0
+            ${isCenterBlock ? 'bg-aqua-400/55 ring-2 ring-aqua-500/50' : 'bg-aqua-100/80'}">
+        `;
+
+        for (let c = 0; c < 9; c++) {
+          const val = appState.grid[b][c] || '';
+          const styleClass = getCellStyleClass(b, c);
+          const placeholder = getCellPlaceholder(b, c);
+          const fontSizeClass = (b === 4 && c === 4)
+            ? 'text-[10px] sm:text-xs md:text-sm'
+            : ((b === 4 || c === 4) ? 'text-[9px] sm:text-[11px] md:text-xs' : 'text-[8.5px] sm:text-[10.5px] md:text-[11.5px]');
+
+          html += `
+            <div id="wrapper-${b}-${c}"
+              onclick="handleWrapperClick(event, ${b}, ${c})"
+              class="mandalart-cell-wrapper aspect-square min-w-0 min-h-0 rounded-md sm:rounded-lg overflow-hidden p-0.5 sm:p-1.5 ${styleClass} group transition-colors">
+              <div
+                id="cell-${b}-${c}"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+                data-placeholder="${escapeHtml(placeholder)}"
+                oninput="handleCellInput(this, ${b}, ${c})"
+                onpaste="handleCellPaste(event)"
+                class="mandalart-editable ${fontSizeClass}"
+              >${escapeHtml(val)}</div>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+      }
+
+      board.innerHTML = html;
+      updateMobileLayoutClasses();
+      requestAnimationFrame(fitAllCells);
+    }
+
+    // Auto-shrink font size & balance Korean line breaks so cells never expand
+    function fitCellText(b, c) {
+      const wrapper = document.getElementById(`wrapper-${b}-${c}`);
+      const el = document.getElementById(`cell-${b}-${c}`);
+      if (!wrapper || !el) return;
+
+      const isCore = (b === 4 && c === 4);
+      const isTopic = ((b === 4 && c !== 4) || (b !== 4 && c === 4));
+      const isSmallScreen = window.innerWidth < 640;
+
+      // Base max/min font sizes
+      let maxFont = isCore ? (isSmallScreen ? 11 : 14) : (isTopic ? (isSmallScreen ? 10 : 12.5) : (isSmallScreen ? 9 : 11.5));
+      const minFont = isSmallScreen ? 6.5 : 8;
+
+      el.style.fontSize = `${maxFont}px`;
+
+      // Shrink iteratively until content fits inside the fixed square cell
+      const maxH = wrapper.clientHeight - 4;
+      const maxW = wrapper.clientWidth - 4;
+      if (maxH <= 0 || maxW <= 0) return;
+
+      let currentSize = maxFont;
+      while (currentSize > minFont && (el.scrollHeight > maxH || el.scrollWidth > maxW)) {
+        currentSize -= 0.5;
+        el.style.fontSize = `${currentSize}px`;
+      }
+    }
+
+    function fitAllCells() {
+      for (let b = 0; b < 9; b++) {
+        for (let c = 0; c < 9; c++) {
+          fitCellText(b, c);
+        }
+      }
+    }
+
+    function handleCellInput(el, b, c) {
+      let text = el.innerText || '';
+      if (text === '\n') {
+        text = '';
+        el.innerHTML = '';
+      }
+      if (text.length > 36) {
+        text = text.slice(0, 36);
+        el.innerText = text;
+        placeCaretAtEnd(el);
+      }
+      updateCellData(b, c, text, false);
+      fitCellText(b, c);
+      if (b === 4 && c !== 4) fitCellText(c, 4);
+      else if (b !== 4 && c === 4) fitCellText(4, b);
+    }
+
+        html += `</div>`;
+      }
+
+      board.innerHTML = html;
+      updateMobileLayoutClasses();
+    }
+
+    function handleCellInput(el, b, c) {
+      let text = el.innerText || '';
+      if (text === '\n') {
+        text = '';
+        el.innerHTML = '';
+      }
+      if (text.length > 36) {
+        text = text.slice(0, 36);
+        el.innerText = text;
+        placeCaretAtEnd(el);
+      }
+      updateCellData(b, c, text, false);
+    }
+
+    function handleCellPaste(e) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, text);
+    }
+
+    function placeCaretAtEnd(el) {
+      el.focus();
+      if (typeof window.getSelection !== 'undefined' && typeof document.createRange !== 'undefined') {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+
+    function handleWrapperClick(e, b, c) {
+      if (window.innerWidth < 768 && appState.mobileView === 'full') {
+        e.preventDefault();
+        openCellEditModal(b, c);
+        return;
+      }
+      const cellEl = document.getElementById(`cell-${b}-${c}`);
+      if (cellEl && document.activeElement !== cellEl) {
+        cellEl.focus();
+      }
+    }
+
+    function setMobileView(mode) {
+      appState.mobileView = mode;
+      const btnFull = document.getElementById('btn-view-full');
+      const btnFocus = document.getElementById('btn-view-focus');
+      const selector = document.getElementById('mobile-block-selector');
+
+      if (mode === 'full') {
+        btnFull.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-aqua-500 text-white transition';
+        btnFocus.className = 'flex-1 py-2 text-xs font-semibold rounded-lg text-aqua-800 transition';
+        selector.classList.add('hidden');
+      } else {
+        btnFocus.className = 'flex-1 py-2 text-xs font-semibold rounded-lg bg-aqua-500 text-white transition';
+        btnFull.className = 'flex-1 py-2 text-xs font-semibold rounded-lg text-aqua-800 transition';
+        selector.classList.remove('hidden');
+      }
+      renderBoard();
+    }
+
+    function updateMobileLayoutClasses() {
+      const board = document.getElementById('mandalart-board');
+      if (!board) return;
+      if (appState.mobileView === 'focus') {
+        board.classList.remove('grid-cols-3');
+        board.classList.add('grid-cols-1', 'md:grid-cols-3');
+      } else {
+        board.classList.remove('grid-cols-1');
+        board.classList.add('grid-cols-3');
+      }
+    }
+
+    function renderMobileMinimap() {
+      const minimap = document.getElementById('mobile-minimap');
+      if (!minimap) return;
+      let html = '';
+      for (let b = 0; b < 9; b++) {
+        const isSelected = appState.focusedBlock === b;
+        const label = b === 4
+          ? (appState.grid[4][4] || t('minimapGoal'))
+          : (appState.grid[4][b] || `${t('minimapPrefix')} ${OUTER_BLOCKS.indexOf(b) + 1}`);
+        html += `
+          <button onclick="selectMobileBlock(${b})" class="p-2 rounded-xl text-[11px] font-semibold truncate border transition
+            ${isSelected ? 'bg-aqua-500 text-white border-aqua-600 shadow-xs' : 'bg-aqua-50 text-aqua-900 border-aqua-200'}">
+            ${escapeHtml(label)}
+          </button>
+        `;
+      }
+      minimap.innerHTML = html;
+    }
+
+    function selectMobileBlock(b) {
+      appState.focusedBlock = b;
+      renderBoard();
+      renderMobileMinimap();
+    }
+
+    // =========================================================================
+    // 5. PRESET CHIPS & SAMPLE DATA
+    // =========================================================================
+    function renderPresetChips() {
+      const container = document.getElementById('preset-chips');
+      if (!container) return;
+
+      const activeTopics = OUTER_BLOCKS.map(idx => (appState.grid[4][idx] || '').trim());
+
+      container.innerHTML = TOPIC_PRESETS.map(item => {
+        const label = item[appState.lang];
+        const isUsed = activeTopics.includes(label);
+        return `
+          <button onclick="applyPresetTopic('${escapeHtml(label)}')"
+            class="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium border transition cursor-pointer
+            ${isUsed
+              ? 'bg-aqua-500 text-white border-aqua-600 shadow-2xs'
+              : 'bg-aqua-50/90 hover:bg-aqua-100 text-aqua-800 border-aqua-200'}">
+            <span>${escapeHtml(label)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyPresetTopic(topicLabel) {
+      // Check if already exists -> Toggle OFF (remove it!)
+      const existingIdx = OUTER_BLOCKS.find(idx => (appState.grid[4][idx] || '').trim() === topicLabel);
+      if (existingIdx !== undefined) {
+        updateCellData(4, existingIdx, '', true);
+        showToast(t('toastRemoved')(topicLabel));
+        return;
+      }
+
+      // Find first empty slot among the 8 sub-goal slots -> Toggle ON
+      const emptySlot = OUTER_BLOCKS.find(idx => !(appState.grid[4][idx] || '').trim());
+      if (emptySlot === undefined) {
+        showToast(t('toastFull'));
+        return;
+      }
+
+      updateCellData(4, emptySlot, topicLabel, true);
+      showToast(t('toastAdded')(topicLabel));
+    }
+
+    function updateSampleButtonUI() {
+      const btn = document.getElementById('btn-sample-toggle');
+      const label = document.getElementById('sample-toggle-label');
+      if (!btn || !label) return;
+
+      if (appState.isSampleActive) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-aqua-500 hover:bg-aqua-600 text-white shadow-2xs transition cursor-pointer';
+        label.textContent = t('sampleClear');
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-aqua-100 hover:bg-aqua-200 text-aqua-800 transition cursor-pointer';
+        label.textContent = t('sampleFill');
+      }
+    }
+
+    function toggleSampleData() {
+      if (appState.isSampleActive) {
+        appState.grid = Array.from({ length: 9 }, () => Array(9).fill(''));
+        appState.isSampleActive = false;
+        renderBoard();
+        renderPresetChips();
+        renderMobileMinimap();
+        updateSampleButtonUI();
+        saveToStorage();
+        showToast(t('toastSampleCleared'));
+        return;
+      }
+
+      const sample = Array.from({ length: 9 }, () => Array(9).fill(''));
+
+      if (appState.lang === 'en') {
+        sample[4][4] = 'Design My Best\n2026 Year';
+        const topicsEn = {
+          0: { title: 'Health', actions: ['Workout 3x/week', '10k steps daily', 'Drink 2L water', 'Sleep 7+ hours', 'Healthy meal prep', 'Daily vitamins', 'Stretch 15 mins', 'Annual checkup'] },
+          1: { title: 'Career', actions: ['Lead key project', 'Automate workflows', 'Monthly review', 'Update portfolio', 'Read 6 industry books', 'Team study group', '4 networking events', 'Deepen core skill'] },
+          2: { title: 'Finance', actions: ['Save 50% income', 'Emergency fund', 'Monthly ETF invest', 'Track daily spend', 'Cut unused subs', 'Read market brief', 'Tax optimization', 'Set monthly budget'] },
+          3: { title: 'Language', actions: ['Shadowing 20 mins', 'Finish 1 novel', 'Earn certification', '2x/wk tutor session', '15 new words/day', 'Commute podcasts', 'Speaking club', 'Refresh test score'] },
+          5: { title: 'Reading', actions: ['2 books per month', 'Archive book notes', 'Curated newsletters', '1 exhibition/month', 'Write book reviews', 'Explore philosophy', 'Limit screen time', '1-line daily takeaway'] },
+          6: { title: 'Relationships', actions: ['Monthly family dinner', 'Reach out to mentors', 'Active listening', 'Remember key dates', 'Share positive energy', 'Call old friends', 'Give sincere praise', 'Healthy boundaries'] },
+          7: { title: 'Mind & Routine', actions: ['Wake up at 6 AM', '3-line gratitude log', '10-min meditation', 'Weekly planning', 'Let go perfectionism', 'Weekend detox', '1 small win daily', 'Rest & recharge'] },
+          8: { title: 'Hobby', actions: ['Visit a new city', 'Photo archive book', 'Learn instrument', 'Master 5 recipes', 'Seasonal bucket list', 'Craft workshop', 'Nature hiking', 'Year-end photobook'] }
+        };
+        Object.entries(topicsEn).forEach(([blockIdxStr, data]) => {
+          const b = Number(blockIdxStr);
+          sample[4][b] = data.title;
+          sample[b][4] = data.title;
+          const actionSlots = [0, 1, 2, 3, 5, 6, 7, 8];
+          actionSlots.forEach((cellIdx, i) => {
+            sample[b][cellIdx] = data.actions[i] || '';
+          });
+        });
+      } else {
+        sample[4][4] = '나답게 성장하는\n2026년 만들기';
+        const topicsKo = {
+          0: { title: '건강', actions: ['주 3회 근력운동', '매일 만보 걷기', '물 2L 마시기', '7시간 숙면 유지', '균형 잡힌 식단', '영양제 챙기기', '스트레칭 15분', '정기 건강검진'] },
+          1: { title: '커리어/취업', actions: ['핵심 프로젝트 완수', '업무 자동화 도입', '월간 회고 작성', '포트폴리오 업데이트', '전문 서적 6권 완독', '사내 스터디 리딩', '네트워킹 4회 참여', '강점 스킬 심화'] },
+          2: { title: '재테크/자산', actions: ['월 소득 50% 저축', '비상금 통장 분리', 'ETF 정기 적립식', '가계부 매일 기록', '불필요한 구독 해지', '경제 뉴스 브리핑', '연말정산 미리 점검', '소비 한도 설정'] },
+          3: { title: '어학/자격증', actions: ['영어 쉐도잉 20분', '원서 1권 완독', '직무 관련 자격증 취득', '화상 영어 주 2회', '영단어 매일 15개', '팟캐스트 출퇴근 청취', '스피킹 모임 참여', '어학 성적 갱신'] },
+          5: { title: '독서/인풋', actions: ['월 2권 이상 독서', '독서 노트 아카이빙', '양질의 뉴스레터 구독', '강연·전시 월 1회', '서평 블로그 기록', '인문·철학 분야 도전', '스마트폰 시간 단축', '배운 내용 1줄 요약'] },
+          6: { title: '인간관계', actions: ['가족과 월 1회 식사', '고마운 사람 연락하기', '경청하는 대화 습관', '소중한 기념일 챙기기', '긍정적인 에너지 나누기', '오랜 친구 안부 묻기', '진심 어린 칭찬 건네기', '건강한 경계선 지키기'] },
+          7: { title: '마인드/루틴', actions: ['미라클 모닝 6시 기상', '감사 일기 3줄 쓰기', '명상 10분 실천', '주간 플래너 점검', '완벽주의 내려놓기', '디지털 디톡스 주말', '하루 1가지 작은 성취', '나를 위한 휴식 시간'] },
+          8: { title: '취미/여가', actions: ['새로운 도시 여행', '사진 아카이브 만들기', '악기·드로잉 배우기', '나만의 레시피 5개', '계절별 버킷리스트', '플리마켓·공방 체험', '자연 속 캠핑·등산', '연말 회고북 제작'] }
+        };
+        Object.entries(topicsKo).forEach(([blockIdxStr, data]) => {
+          const b = Number(blockIdxStr);
+          sample[4][b] = data.title;
+          sample[b][4] = data.title;
+          const actionSlots = [0, 1, 2, 3, 5, 6, 7, 8];
+          actionSlots.forEach((cellIdx, i) => {
+            sample[b][cellIdx] = data.actions[i] || '';
+          });
+        });
+      }
+
+      appState.grid = sample;
+      appState.isSampleActive = true;
+      renderBoard();
+      renderPresetChips();
+      renderMobileMinimap();
+      updateSampleButtonUI();
+      saveToStorage();
+      showToast(t('toastSampleFilled'));
+    }
+
+    // =========================================================================
+    // 6. CELL EDIT MODAL (MOBILE & QUICK EDIT)
+    // =========================================================================
+    function openCellEditModal(b, c) {
+      appState.editingCell = { b, c };
+      const modal = document.getElementById('cell-edit-modal');
+      const badge = document.getElementById('modal-cell-badge');
+      const context = document.getElementById('modal-cell-context');
+      const input = document.getElementById('modal-cell-input');
+      const quickTopics = document.getElementById('modal-quick-topics');
+      const topicChips = document.getElementById('modal-topic-chips');
+
+      if (b === 4 && c === 4) {
+        badge.textContent = t('modalGoalBadge');
+        context.textContent = t('modalGoalContext');
+        quickTopics.classList.add('hidden');
+      } else if ((b === 4 && c !== 4) || (b !== 4 && c === 4)) {
+        badge.textContent = t('modalTopicBadge');
+        context.textContent = t('modalTopicContext');
+        quickTopics.classList.remove('hidden');
+        topicChips.innerHTML = TOPIC_PRESETS.map(item => {
+          const label = item[appState.lang];
+          return `
+            <button type="button" onclick="document.getElementById('modal-cell-input').value='${escapeHtml(label)}'"
+              class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-aqua-50 hover:bg-aqua-200 text-aqua-800 border border-aqua-200">
+              ${escapeHtml(label)}
+            </button>
+          `;
+        }).join('');
+      } else {
+        const parentTopic = (appState.grid[4][b] || appState.grid[b][4] || t('subGoalPlaceholder')).trim();
+        badge.textContent = t('modalActionBadge');
+        context.textContent = `${t('modalActionContextPrefix')} ${parentTopic}`;
+        quickTopics.classList.add('hidden');
+      }
+
+      input.value = appState.grid[b][c] || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeCellEditModal() {
+      const modal = document.getElementById('cell-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      appState.editingCell = null;
+    }
+
+    function saveCellEditModal() {
+      if (!appState.editingCell) return;
+      const { b, c } = appState.editingCell;
+      const val = document.getElementById('modal-cell-input').value;
+      updateCellData(b, c, val, true);
+      closeCellEditModal();
+    }
+
+    // =========================================================================
+    // 7. EXPORT & WALLPAPER / PDF RENDERER
+    // =========================================================================
+    const EXPORT_CONFIGS = {
+      'phone': {
+        width: 1170,
+        height: 2532,
+        boardSize: 1030,
+        topPadding: 640, // Safe margin for Lock Screen Clock & Widgets
+        fontScale: 1.0,
+        labelKo: '핸드폰 배경화면 저장 (PNG)',
+        labelEn: 'Save Phone Wallpaper (PNG)',
+        tipKo: '💡 스마트폰 잠금화면 상단 시계 영역을 가리지 않도록 여백이 자동 배치됩니다.',
+        tipEn: '💡 Top margin is automatically reserved so your lock screen clock stays unobstructed.',
+        type: 'png',
+        filename: '2026_Mandalart_Phone_Wallpaper.png'
+      },
+      'ipad': {
+        width: 1668,
+        height: 2388,
+        boardSize: 1380,
+        topPadding: 340,
+        fontScale: 1.02,
+        labelKo: '아이패드 배경화면 저장 (PNG)',
+        labelEn: 'Save iPad Wallpaper (PNG)',
+        tipKo: '💡 아이패드 및 태블릿 세로 잠금화면·홈화면에 선명하게 맞춘 3:4 고해상도 비율입니다.',
+        tipEn: '💡 Crisp 3:4 high-resolution layout tailored for iPad and tablet screens.',
+        type: 'png',
+        filename: '2026_Mandalart_iPad_Wallpaper.png'
+      },
+      'desktop': {
+        width: 2560,
+        height: 1440,
+        boardSize: 1120,
+        topPadding: 170,
+        fontScale: 1.02,
+        labelKo: '노트북/PC 배경화면 저장 (PNG)',
+        labelEn: 'Save Desktop Wallpaper (PNG)',
+        tipKo: '💡 노트북 및 데스크탑 모니터(QHD/FHD 16:9) 바탕화면에 깔끔하게 배치됩니다.',
+        tipEn: '💡 Clean 16:9 widescreen wallpaper layout for laptops and desktop monitors.',
+        type: 'png',
+        filename: '2026_Mandalart_Desktop_Wallpaper.png'
+      },
+      'pdf-portrait': {
+        width: 1754,
+        height: 2480,
+        boardSize: 1480,
+        topPadding: 320,
+        fontScale: 1.02,
+        labelKo: 'A4 세로 PDF 다운로드',
+        labelEn: 'Download A4 Portrait PDF',
+        tipKo: '💡 A4 출력이나 아이패드 굿노트(GoodNotes) 플래너 속지로 활용하기 좋은 세로 PDF입니다.',
+        tipEn: '💡 Ideal A4 portrait PDF for printing or importing into GoodNotes.',
+        type: 'pdf',
+        orientation: 'portrait',
+        filename: '2026_Mandalart_A4_Portrait.pdf'
+      },
+      'pdf-landscape': {
+        width: 2480,
+        height: 1754,
+        boardSize: 1360,
+        topPadding: 210,
+        fontScale: 1.02,
+        labelKo: 'A4 가로 PDF 다운로드',
+        labelEn: 'Download A4 Landscape PDF',
+        tipKo: '💡 책상 앞 벽면 부착이나 가로형 태블릿 필기에 최적화된 A4 가로 PDF입니다.',
+        tipEn: '💡 Wide A4 landscape PDF great for desk wall pinning or landscape tablets.',
+        type: 'pdf',
+        orientation: 'landscape',
+        filename: '2026_Mandalart_A4_Landscape.pdf'
+      }
+    };
+
+    function openExportModal() {
+      const modal = document.getElementById('export-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+      selectExportPreset(appState.currentExportPreset || 'phone');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('export-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function selectExportPreset(presetKey) {
+      appState.currentExportPreset = presetKey;
+      const cfg = EXPORT_CONFIGS[presetKey];
+
+      // Update Tab UI
+      document.querySelectorAll('.export-tab').forEach(btn => {
+        btn.classList.remove('border-2', 'border-aqua-500', 'bg-aqua-50');
+        btn.classList.add('border', 'border-aqua-200', 'bg-white');
+      });
+      const activeTab = document.getElementById(`tab-${presetKey}`);
+      if (activeTab) {
+        activeTab.classList.remove('border', 'border-aqua-200', 'bg-white');
+        activeTab.classList.add('border-2', 'border-aqua-500', 'bg-aqua-50');
+      }
+
+      document.getElementById('export-tip-text').textContent = appState.lang === 'en' ? cfg.tipEn : cfg.tipKo;
+      document.getElementById('btn-download-label').textContent = appState.lang === 'en' ? cfg.labelEn : cfg.labelKo;
+
+      await renderExportPreview(cfg);
+    }
+
+    function buildExportBoardHtml(boardSizePx, fontScale) {
+      const outerGap = Math.round(boardSizePx * 0.012);
+      const innerGap = Math.round(boardSizePx * 0.005);
+      const outerPad = Math.round(boardSizePx * 0.015);
+      const blockPad = Math.round(boardSizePx * 0.007);
+
+      let html = `
+        <div style="
+          width: ${boardSizePx}px;
+          height: ${boardSizePx}px;
+          background: rgba(188, 232, 234, 0.72);
+          border: 2px solid #8ED7DA;
+          border-radius: ${Math.round(boardSizePx * 0.028)}px;
+          padding: ${outerPad}px;
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          grid-template-rows: repeat(3, 1fr);
+          gap: ${outerGap}px;
+          box-sizing: border-box;
+          box-shadow: 0 20px 50px rgba(26, 95, 99, 0.12);
+        ">
+      `;
+
+      for (let b = 0; b < 9; b++) {
+        const isCenterBlock = (b === 4);
+        html += `
+          <div style="
+            background: ${isCenterBlock ? 'rgba(100, 200, 204, 0.35)' : 'rgba(242, 250, 250, 0.85)'};
+            border: ${isCenterBlock ? '2px solid #64C8CC' : '1px solid #BCE8EA'};
+            border-radius: ${Math.round(boardSizePx * 0.018)}px;
+            padding: ${blockPad}px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: ${innerGap}px;
+            box-sizing: border-box;
+          ">
+        `;
+
+        for (let c = 0; c < 9; c++) {
+          const text = (appState.grid[b][c] || '').trim();
+          const isCore = (b === 4 && c === 4);
+          const isTopic = ((b === 4 && c !== 4) || (b !== 4 && c === 4));
+
+          let bg = '#FFFFFF';
+          let color = '#134E52';
+          let weight = '500';
+          let border = '1px solid #C8ECEE';
+          let fSize = Math.round(boardSizePx * 0.0135 * fontScale);
+
+          if (isCore) {
+            bg = '#64C8CC';
+            color = '#134E52';
+            weight = '800';
+            border = '1.5px solid #4CB2B6';
+            fSize = Math.round(boardSizePx * 0.0168 * fontScale);
+          } else if (isTopic) {
+            bg = '#DDF4F5';
+            color = '#134E52';
+            weight = '700';
+            border = '1px solid #8ED7DA';
+            fSize = Math.round(boardSizePx * 0.0148 * fontScale);
+          }
+
+          html += `
+            <div style="
+              background: ${bg};
+              color: ${color};
+              font-weight: ${weight};
+              border: ${border};
+              border-radius: ${Math.round(boardSizePx * 0.009)}px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              text-align: center;
+              padding: ${Math.round(boardSizePx * 0.006)}px;
+              font-size: ${fSize}px;
+              line-height: 1.28;
+              word-break: keep-all;
+              overflow: hidden;
+              box-sizing: border-box;
+            "><span style="display: block; width: 100%; text-align: center; white-space: pre-wrap;">${escapeHtml(text)}</span></div>
+          `;
+        }
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    async function renderExportPreview(cfg) {
+      const loader = document.getElementById('preview-loader');
+      const previewImg = document.getElementById('export-preview-img');
+      const staging = document.getElementById('export-staging-area');
+
+      loader.classList.remove('hidden');
+      loader.classList.add('flex');
+      previewImg.classList.add('opacity-40');
+
+      const mottoText = (appState.motto || '2026 MAKE IT HAPPEN').trim();
+      const titleFontSize = Math.round(cfg.boardSize * 0.032);
+      const subFontSize = Math.round(cfg.boardSize * 0.014);
+
+      staging.innerHTML = `
+        <div id="render-target-root" style="
+          width: ${cfg.width}px;
+          height: ${cfg.height}px;
+          background: linear-gradient(155deg, #EFF9FA 0%, #DDF4F5 50%, #F2FAFA 100%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: flex-start;
+          padding-top: ${cfg.topPadding}px;
+          box-sizing: border-box;
+          font-family: 'NanumSquareRound', 'Noto Sans KR', sans-serif;
+          position: relative;
+        ">
+          <div style="text-align: center; margin-bottom: ${Math.round(cfg.boardSize * 0.028)}px;">
+            <div style="
+              display: inline-block;
+              padding: ${Math.round(subFontSize * 0.35)}px ${Math.round(subFontSize * 1.1)}px;
+              border-radius: 9999px;
+              background: #64C8CC;
+              color: #FFFFFF;
+              font-size: ${subFontSize}px;
+              font-weight: 700;
+              letter-spacing: 0.08em;
+              margin-bottom: ${Math.round(subFontSize * 0.6)}px;
+            ">2026 MANDALART PLANNER</div>
+            <div style="
+              color: #134E52;
+              font-size: ${titleFontSize}px;
+              font-weight: 800;
+              letter-spacing: 0.03em;
+            ">${escapeHtml(mottoText)}</div>
+          </div>
+
+          ${buildExportBoardHtml(cfg.boardSize, cfg.fontScale)}
+
+          <div style="
+            margin-top: ${Math.round(cfg.boardSize * 0.022)}px;
+            color: #358E92;
+            font-size: ${Math.round(subFontSize * 0.92)}px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+          ">AQUA SPLASH EDITION · 14-4812</div>
+        </div>
+      `;
+
+      // Wait a tick for DOM layout
+      await new Promise(resolve => setTimeout(resolve, 60));
+
+      try {
+        const target = document.getElementById('render-target-root');
+        const canvas = await html2canvas(target, {
+          scale: 1,
+          useCORS: true,
+          backgroundColor: '#EFF9FA',
+          logging: false
+        });
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        appState.lastGeneratedDataUrl = dataUrl;
+        previewImg.src = dataUrl;
+      } catch (err) {
+        console.error('미리보기 렌더링 오류:', err);
+        showToast('미리보기를 생성하는 중 문제가 발생했습니다.', 'error');
+      } finally {
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+        previewImg.classList.remove('opacity-40');
+      }
+    }
+
+    function downloadCurrentExport() {
+      const cfg = EXPORT_CONFIGS[appState.currentExportPreset];
+      if (!cfg || !appState.lastGeneratedDataUrl) {
+        showToast('이미지가 준비 중입니다. 잠시 후 다시 시도해주세요.');
+        return;
+      }
+
+      if (cfg.type === 'png') {
+        const a = document.createElement('a');
+        a.href = appState.lastGeneratedDataUrl;
+        a.download = cfg.filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(t('toastPngSaved'));
+      } else if (cfg.type === 'pdf') {
+        try {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({
+            orientation: cfg.orientation,
+            unit: 'mm',
+            format: 'a4'
+          });
+          const pageWidth = pdf.internal.pageSize.getWidth();
+          const pageHeight = pdf.internal.pageSize.getHeight();
+          pdf.addImage(appState.lastGeneratedDataUrl, 'PNG', 0, 0, pageWidth, pageHeight);
+          pdf.save(cfg.filename);
+          showToast(t('toastPdfSaved'));
+        } catch (err) {
+          console.error('PDF 생성 오류:', err);
+          showToast('PDF 저장 중 오류가 발생했습니다.', 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. DEPLOY, RESET & UTILITIES (TOAST & SANITIZATION)
+    // =========================================================================
+    function openDeployModal() {
+      const modal = document.getElementById('deploy-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeDeployModal() {
+      const modal = document.getElementById('deploy-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function downloadCleanHtml() {
+      // Clone document and clear temporary live state so visitors start fresh
+      const clonedDoc = document.documentElement.cloneNode(true);
+      const staging = clonedDoc.querySelector('#export-staging-area');
+      if (staging) staging.innerHTML = '';
+      const deployModal = clonedDoc.querySelector('#deploy-modal');
+      if (deployModal) {
+        deployModal.classList.add('hidden');
+        deployModal.classList.remove('flex');
+      }
+      const htmlContent = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('배포용 index.html 파일이 다운로드되었습니다!');
+    }
+
+    function openConfirmResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetAllData() {
+      appState.grid = Array.from({ length: 9 }, () => Array(9).fill(''));
+      appState.isSampleActive = false;
+      renderBoard();
+      renderPresetChips();
+      renderMobileMinimap();
+      updateSampleButtonUI();
+      saveToStorage();
+      closeConfirmResetModal();
+      showToast(t('toastResetDone'));
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2 px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium shadow-lg border transition-all duration-300 ${
+        type === 'error'
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : 'bg-aqua-900 text-white border-aqua-700'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('resize', () => requestAnimationFrame(fitAllCells));
+  </script>
+
+</body></html>
